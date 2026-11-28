@@ -45,6 +45,7 @@ export class MockLiffEngine implements LiffSdk {
   private readonly logger: LineDxLogger;
   private readonly options: MockOptions;
   private resolveReady!: () => void;
+  private readonly stateListeners = new Set<(reason: 'persona' | 'login' | 'logout') => void>();
 
   /** Resolves after `init()` completes, mirroring `liff.ready`. */
   readonly ready: Promise<void> = new Promise((r) => (this.resolveReady = r));
@@ -57,6 +58,16 @@ export class MockLiffEngine implements LiffSdk {
     this.persona = this.resolvePersona(options.persona ?? 'admin');
     this.loggedIn = this.persona.loggedIn;
     this.tokenExpired = this.persona.tokenExpired;
+  }
+
+  /** Called whenever the persona or the login state changes. Returns an unsubscribe function. */
+  onStateChange(listener: (reason: 'persona' | 'login' | 'logout') => void): () => void {
+    this.stateListeners.add(listener);
+    return () => this.stateListeners.delete(listener);
+  }
+
+  private emitState(reason: 'persona' | 'login' | 'logout'): void {
+    for (const l of this.stateListeners) l(reason);
   }
 
   // -------------------------------------------------------------------------
@@ -80,6 +91,7 @@ export class MockLiffEngine implements LiffSdk {
     this.loggedIn = this.persona.loggedIn;
     this.tokenExpired = this.persona.tokenExpired;
     this.logger.log(`${TAG} 🎭 Switched persona → ${this.describePersona()}`);
+    this.emitState('persona');
     return this.persona;
   }
 
@@ -155,11 +167,13 @@ export class MockLiffEngine implements LiffSdk {
     this.tokenExpired = false;
     const redirect = options?.redirectUri ? ` (redirectUri: ${options.redirectUri})` : '';
     this.logger.log(`${TAG} 🔑 Mock login as "${this.persona.profile.displayName}"${redirect}`);
+    this.emitState('login');
   }
 
   logout(): void {
     this.loggedIn = false;
     this.logger.log(`${TAG} 🚪 Mock logout`);
+    this.emitState('logout');
   }
 
   getOS(): LiffOS | undefined {

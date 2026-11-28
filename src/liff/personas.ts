@@ -8,7 +8,6 @@ export const PERSONAS: Readonly<Record<BuiltInPersonaId, LiffPersona>> = Object.
     profile: {
       userId: 'U00000000000000000000000000admin',
       displayName: 'Admin (mock)',
-      pictureUrl: 'https://profile.line-scdn.net/mock/admin.png',
       statusMessage: 'I manage this Official Account',
     },
     loggedIn: true,

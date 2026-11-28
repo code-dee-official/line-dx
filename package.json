@@ -1,7 +1,7 @@
 {
   "name": "line-dx",
-  "version": "0.1.0",
-  "description": "Zero-dependency developer experience toolkit for LINE Flex Messages and LIFF: strict types, chainable builders, runtime validation, and a localhost LIFF mock engine.",
+  "version": "0.2.0",
+  "description": "The developer toolkit for LINE Flex Messages & LIFF: visual Flex preview, validator with exact JSON paths, LIFF mock engine with devtools, and a CLI. Zero dependencies.",
   "keywords": [
     "line",
     "liff",
@@ -11,7 +11,14 @@
     "chatbot",
     "mock",
     "typescript",
-    "validator"
+    "validator",
+    "flex-simulator",
+    "flex-message-simulator",
+    "devtools",
+    "cli",
+    "preview",
+    "line-bot",
+    "liff-mock"
   ],
   "license": "MIT",
   "author": "line-dx contributors",
@@ -25,6 +32,9 @@
   "homepage": "https://github.com/code-dee-official/line-dx#readme",
   "type": "module",
   "sideEffects": false,
+  "bin": {
+    "line-dx": "./dist/cli.js"
+  },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -59,12 +69,33 @@
         "default": "./dist/liff/index.cjs"
       }
     },
+    "./render": {
+      "import": {
+        "types": "./dist/render/index.d.ts",
+        "default": "./dist/render/index.js"
+      },
+      "require": {
+        "types": "./dist/render/index.d.cts",
+        "default": "./dist/render/index.cjs"
+      }
+    },
+    "./devtools": {
+      "import": {
+        "types": "./dist/devtools/index.d.ts",
+        "default": "./dist/devtools/index.js"
+      },
+      "require": {
+        "types": "./dist/devtools/index.d.cts",
+        "default": "./dist/devtools/index.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "README.md",
     "README.th.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "engines": {
@@ -77,7 +108,9 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "playground": "npm run build && node scripts/build-playground.mjs && node scripts/serve.mjs site 5173",
+    "build:playground": "node scripts/build-playground.mjs"
   },
   "peerDependencies": {
     "@line/liff": ">=2.20.0"
@@ -90,6 +123,7 @@
   "devDependencies": {
     "@line/liff": "^2.32.0",
     "@types/node": "^26.6.11",
+    "happy-dom": "^21.0.4",
     "tsup": "^9.0.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"

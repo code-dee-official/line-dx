@@ -1,5 +1,5 @@
 import type { LineMessage } from '../flex/types';
-import type { FlexValidationOptions } from '../flex/validator';
+import type { FlexValidationIssue, FlexValidationOptions } from '../flex/validator';
 
 export type LiffOS = 'ios' | 'android' | 'web';
 
@@ -210,11 +210,32 @@ export interface LiffClient {
   clearSentMessages(): void;
 
   /**
+   * Listen to client activity (sends, blocked payloads, warnings, auth and
+   * persona changes). Works in both modes. Returns an unsubscribe function.
+   */
+  subscribe(listener: (event: LiffClientEvent) => void): () => void;
+
+  /**
    * The underlying SDK: the `MockLiffEngine` in mock mode, or `@line/liff`
    * in real mode (available after `init()` unless passed via `config.sdk`).
    */
   readonly sdk: LiffSdk | null;
 }
+
+export type LiffClientEvent =
+  | { type: 'init'; mode: LiffMode; timestamp: number }
+  | { type: 'send'; via: SentMessageRecord['via']; messages: LineMessage[]; personaId?: string; timestamp: number }
+  | {
+      type: 'blocked';
+      via: SentMessageRecord['via'];
+      messages: LineMessage[];
+      errors: FlexValidationIssue[];
+      warnings: FlexValidationIssue[];
+      timestamp: number;
+    }
+  | { type: 'warning'; via: SentMessageRecord['via']; warnings: FlexValidationIssue[]; timestamp: number }
+  | { type: 'error'; api: string; code: string; message: string; timestamp: number }
+  | { type: 'state'; reason: 'persona' | 'login' | 'logout'; persona?: LiffPersona; loggedIn: boolean; timestamp: number };
 
 export interface SentMessageRecord {
   via: 'sendMessages' | 'shareTargetPicker';

@@ -12,3 +12,5 @@ export {
 export type { FlexValidationIssue, FlexValidationResult, FlexValidationOptions, FlexIssueCode } from './validator';
 export { renderMessagePreview } from './preview';
 export { LineDxError, FlexValidationError } from '../errors';
+export { locateJsonPath, indexJsonPaths } from './locate';
+export type { JsonLocation } from './locate';

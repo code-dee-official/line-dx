@@ -1,0 +1,88 @@
+{
+  "type": "flex",
+  "altText": "New arrivals this week",
+  "contents": {
+    "type": "carousel",
+    "contents": [
+      {
+        "type": "bubble",
+        "size": "kilo",
+        "hero": { "type": "image", "url": "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?w=600&q=80", "size": "full", "aspectRatio": "20:13", "aspectMode": "cover" },
+        "body": {
+          "type": "box",
+          "layout": "vertical",
+          "spacing": "sm",
+          "contents": [
+            { "type": "text", "text": "Iced Matcha Latte", "weight": "bold", "size": "lg", "wrap": true },
+            {
+              "type": "box",
+              "layout": "baseline",
+              "contents": [
+                { "type": "icon", "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/2b50.png", "size": "sm" },
+                { "type": "icon", "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/2b50.png", "size": "sm" },
+                { "type": "icon", "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/2b50.png", "size": "sm" },
+                { "type": "icon", "url": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/2b50.png", "size": "sm" },
+                { "type": "text", "text": "4.0", "size": "sm", "color": "#999999", "margin": "md", "flex": 0 }
+              ]
+            },
+            {
+              "type": "text",
+              "contents": [
+                { "type": "span", "text": "฿95 ", "weight": "bold", "color": "#06C755", "size": "lg" },
+                { "type": "span", "text": "฿120", "decoration": "line-through", "color": "#AAAAAA", "size": "sm" }
+              ]
+            }
+          ]
+        },
+        "footer": {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            { "type": "button", "style": "primary", "action": { "type": "postback", "label": "Add to cart", "data": "action=add&id=matcha" } }
+          ]
+        }
+      },
+      {
+        "type": "bubble",
+        "size": "kilo",
+        "hero": { "type": "image", "url": "https://images.unsplash.com/photo-1558857563-b371033873b8?w=600&q=80", "size": "full", "aspectRatio": "20:13", "aspectMode": "cover" },
+        "body": {
+          "type": "box",
+          "layout": "vertical",
+          "spacing": "sm",
+          "contents": [
+            { "type": "text", "text": "Thai Tea Frappe", "weight": "bold", "size": "lg", "wrap": true },
+            { "type": "text", "text": "Strong Ceylon tea, condensed milk, crushed ice.", "size": "sm", "color": "#777777", "wrap": true, "maxLines": 2 },
+            {
+              "type": "text",
+              "contents": [{ "type": "span", "text": "฿75", "weight": "bold", "color": "#06C755", "size": "lg" }]
+            }
+          ]
+        },
+        "footer": {
+          "type": "box",
+          "layout": "vertical",
+          "contents": [
+            { "type": "button", "style": "primary", "action": { "type": "postback", "label": "Add to cart", "data": "action=add&id=thaitea" } }
+          ]
+        }
+      },
+      {
+        "type": "bubble",
+        "size": "kilo",
+        "body": {
+          "type": "box",
+          "layout": "vertical",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "background": { "type": "linearGradient", "angle": "135deg", "startColor": "#34D399", "endColor": "#047857" },
+          "contents": [
+            { "type": "text", "text": "See all", "color": "#FFFFFF", "weight": "bold", "size": "xl" },
+            { "type": "text", "text": "24 more drinks", "color": "#D1FAE5", "size": "sm" }
+          ],
+          "action": { "type": "uri", "label": "See all", "uri": "https://example.com/menu" }
+        }
+      }
+    ]
+  }
+}

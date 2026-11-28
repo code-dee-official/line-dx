@@ -451,3 +451,60 @@ describe('validateMessages', () => {
     expect(r.errors.map((e) => e.path)).toEqual(['$', '$[0].text', '$[1].originalContentUrl', '$[3].type', '$[4].type', '$[5]']);
   });
 });
+
+describe('client events (subscribe)', () => {
+  it('emits init, send, blocked, warning, state and error events', async () => {
+    const liff = createLiffClient({ liffId: LIFF_ID, mock: true, logger: false });
+    const events: string[] = [];
+    const off = liff.subscribe((e) => events.push(e.type === 'state' ? `state:${e.reason}` : e.type));
+    await liff.init();
+    await liff.sendMessages([goodMessage()]);
+    await liff.sendMessages([badMessage()]).catch(() => {});
+    await liff.sendMessages([flexMessage('ws', bubble({ body: vbox([text('  ')]) }))]);
+    liff.switchPersona('expired');
+    await liff.getProfile().catch(() => {});
+    liff.login();
+    liff.logout();
+    off();
+    liff.login();
+    expect(events).toEqual(['init', 'send', 'blocked', 'warning', 'send', 'state:persona', 'error', 'state:login', 'state:logout']);
+  });
+
+  it('carries payload details', async () => {
+    const liff = createLiffClient({ liffId: LIFF_ID, mock: true, logger: false });
+    const seen: unknown[] = [];
+    liff.subscribe((e) => seen.push(e));
+    await liff.init();
+    await liff.shareTargetPicker([goodMessage()]);
+    await liff.sendMessages([badMessage()]).catch(() => {});
+    expect(seen[1]).toMatchObject({ type: 'send', via: 'shareTargetPicker', personaId: 'admin', messages: [goodMessage()] });
+    expect(seen[2]).toMatchObject({ type: 'blocked', via: 'sendMessages', errors: [expect.objectContaining({ code: 'EMPTY_TEXT' })] });
+  });
+
+  it('does not emit send for a cancelled share target picker, and survives throwing listeners', async () => {
+    const { logger, output } = captureLogger();
+    const liff = createLiffClient({ liffId: LIFF_ID, mock: true, logger, mockOptions: { shareTargetPickerResult: 'cancel' } });
+    const types: string[] = [];
+    liff.subscribe(() => {
+      throw new Error('boom');
+    });
+    liff.subscribe((e) => types.push(e.type));
+    await liff.init();
+    await liff.shareTargetPicker([goodMessage()]);
+    expect(types).toEqual(['init']);
+    expect(output()).toContain('subscriber threw');
+  });
+
+  it('emits send in real mode after the SDK resolves, and error when it rejects', async () => {
+    const sdk = fakeSdk({ sendMessages: vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(Object.assign(new Error('nope'), { code: '403' })) });
+    const liff = createLiffClient({ liffId: LIFF_ID, mock: false, sdk, logger: false });
+    const seen: Array<{ type: string; code?: string }> = [];
+    liff.subscribe((e) => seen.push(e as never));
+    await liff.init();
+    await liff.sendMessages([goodMessage()]);
+    await expect(liff.sendMessages([goodMessage()])).rejects.toThrow('nope');
+    expect(seen.map((e) => e.type)).toEqual(['init', 'send', 'error']);
+    expect(seen[2]).toMatchObject({ code: '403' });
+    expect('personaId' in seen[1]!).toBe(false);
+  });
+});

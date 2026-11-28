@@ -2,7 +2,7 @@ import { FlexValidationError, LineDxError } from '../errors';
 import type { LineMessage } from '../flex/types';
 import { MockLiffEngine } from './mock';
 import { TAG, formatIssues, resolveLogger, validateMessages } from './messages';
-import type { LiffClient, LiffClientConfig, LiffMode, LiffSdk } from './types';
+import type { LiffClient, LiffClientConfig, LiffClientEvent, LiffMode, LiffSdk, SentMessageRecord } from './types';
 
 const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
 
@@ -71,16 +71,54 @@ export function createLiffClient(config: LiffClientConfig): LiffClient {
     return mock;
   };
 
-  const assertValid = (api: string, messages: LineMessage[]): void => {
+  const listeners = new Set<(event: LiffClientEvent) => void>();
+  const emit = (event: LiffClientEvent): void => {
+    for (const listener of listeners) {
+      try {
+        listener(event);
+      } catch (error) {
+        logger.error(`${TAG} subscriber threw:`, error);
+      }
+    }
+  };
+  mock?.onStateChange((reason) =>
+    emit({ type: 'state', reason, persona: mock.getPersona(), loggedIn: mock.isLoggedIn(), timestamp: Date.now() }),
+  );
+
+  const assertValid = (api: SentMessageRecord['via'], messages: LineMessage[]): void => {
     if (!shouldValidate) return;
     const result = validateMessages(messages, config.validationOptions);
     if (result.warnings.length > 0) {
       logger.warn(`${TAG} ⚠️  ${api}() payload warnings:\n${formatIssues(result.warnings)}`);
+      if (result.valid) emit({ type: 'warning', via: api, warnings: result.warnings, timestamp: Date.now() });
     }
     if (!result.valid) {
       logger.error(`${TAG} ❌ ${api}() blocked — invalid payload:\n${formatIssues(result.errors)}`);
+      emit({ type: 'blocked', via: api, messages, errors: result.errors, warnings: result.warnings, timestamp: Date.now() });
       throw new FlexValidationError(result.errors);
     }
+  };
+
+  const reportError = (api: string, error: unknown): never => {
+    const e = error as { code?: unknown; message?: unknown };
+    emit({ type: 'error', api, code: String(e?.code ?? 'UNKNOWN'), message: String(e?.message ?? error), timestamp: Date.now() });
+    throw error;
+  };
+
+  const send = async <T>(via: SentMessageRecord['via'], messages: LineMessage[], call: (sdk: LiffSdk) => Promise<T>): Promise<T> => {
+    const target = getSdk(via);
+    assertValid(via, messages);
+    let result: T;
+    try {
+      result = await call(target);
+    } catch (error) {
+      return reportError(via, error);
+    }
+    const cancelled = via === 'shareTargetPicker' && !result;
+    if (!cancelled) {
+      emit({ type: 'send', via, messages, ...(mock ? { personaId: mock.getPersona().id } : {}), timestamp: Date.now() });
+    }
+    return result;
   };
 
   const client: LiffClient = {
@@ -105,6 +143,7 @@ export function createLiffClient(config: LiffClientConfig): LiffClient {
           }
           await sdk.init(options);
           initialized = true;
+          emit({ type: 'init', mode, timestamp: Date.now() });
         })();
         // Allow retrying after a failed init.
         initPromise.catch(() => {
@@ -121,7 +160,14 @@ export function createLiffClient(config: LiffClientConfig): LiffClient {
     getOS: () => getSdk('getOS').getOS(),
     getLanguage: () => getSdk('getLanguage').getLanguage(),
     getContext: () => getSdk('getContext').getContext(),
-    getProfile: async () => getSdk('getProfile').getProfile(),
+    getProfile: async () => {
+      const sdk = getSdk('getProfile');
+      try {
+        return await sdk.getProfile();
+      } catch (error) {
+        return reportError('getProfile', error);
+      }
+    },
     getAccessToken: () => getSdk('getAccessToken').getAccessToken(),
     getIDToken: () => getSdk('getIDToken').getIDToken(),
     getDecodedIDToken: () => getSdk('getDecodedIDToken').getDecodedIDToken(),
@@ -131,15 +177,18 @@ export function createLiffClient(config: LiffClientConfig): LiffClient {
     closeWindow: () => getSdk('closeWindow').closeWindow(),
 
     async sendMessages(messages) {
-      const target = getSdk('sendMessages');
-      assertValid('sendMessages', messages);
-      await target.sendMessages(messages);
+      await send('sendMessages', messages, (sdk) => sdk.sendMessages(messages));
     },
 
-    async shareTargetPicker(messages, options) {
-      const target = getSdk('shareTargetPicker');
-      assertValid('shareTargetPicker', messages);
-      return target.shareTargetPicker(messages, options);
+    shareTargetPicker(messages, options) {
+      return send('shareTargetPicker', messages, (sdk) => sdk.shareTargetPicker(messages, options));
+    },
+
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
     },
 
     switchPersona: (persona) => requireMock('switchPersona').switchPersona(persona),

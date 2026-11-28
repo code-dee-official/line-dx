@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>line-dx · LIFF devtools demo</title>
+<meta name="description" content="A demo LIFF app running on the line-dx mock engine with the devtools panel: switch personas, send Flex Messages, and see validation errors instantly.">
+<link rel="icon" href="./logo.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: linear-gradient(160deg, #e8f7f0, #dfe9f6); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Roboto, sans-serif; color: #10231b; display: flex; justify-content: center; }
+  .phone { width: 100%; max-width: 420px; min-height: 100vh; background: #fff; box-shadow: 0 0 40px rgba(16, 35, 27, .08); display: flex; flex-direction: column; }
+  .bar { padding: 14px 18px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #eef2f0; }
+  .bar b { flex: 1; }
+  .tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #e7f8f0; color: #047857; }
+  .hero { padding: 24px 20px; background: linear-gradient(135deg, #34d399, #047857); color: #fff; }
+  .hero h1 { margin: 0 0 4px; font-size: 24px; }
+  .hero p { margin: 0; opacity: .9; }
+  .profile { display: flex; gap: 12px; align-items: center; margin: 16px 20px; padding: 14px; border-radius: 14px; background: #f5f8f7; }
+  .profile img, .profile .ph { width: 44px; height: 44px; border-radius: 50%; background: #d1e9de; object-fit: cover; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #047857; }
+  .profile .name { font-weight: 700; }
+  .profile .sub { font-size: 13px; color: #5b7568; }
+  .actions { display: grid; gap: 10px; padding: 0 20px 20px; }
+  button.act { text-align: left; border: 1px solid #e1ebe6; background: #fff; border-radius: 14px; padding: 14px 16px; font: inherit; cursor: pointer; display: flex; gap: 12px; align-items: center; }
+  button.act:hover { border-color: #10b981; background: #f3fbf7; }
+  button.act .ic { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; background: #e7f8f0; flex: 0 0 auto; }
+  button.act.danger .ic { background: #fdecec; }
+  button.act b { display: block; }
+  button.act small { color: #6b8579; }
+  .hint { margin: auto 20px 20px; padding: 12px 14px; border-radius: 12px; background: #0b1f17; color: #cdeee0; font-size: 13px; }
+  .hint a { color: #6ee7b7; }
+  .result { margin: 0 20px 16px; font-size: 13px; color: #5b7568; min-height: 20px; }
+  .result.err { color: #c2363b; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="bar"><img src="./logo.svg" width="26" height="26" alt=""><b>Brown Cafe</b><span class="tag" id="mode">mock</span></div>
+  <div class="hero"><h1>Good afternoon ☕</h1><p>A sample LIFF app running on the line-dx mock engine.</p></div>
+  <div class="profile" id="profile"></div>
+  <div class="result" id="result"></div>
+  <div class="actions">
+    <button class="act" data-act="receipt"><span class="ic">🧾</span><span><b>Send my receipt</b><small>liff.sendMessages() · bubble</small></span></button>
+    <button class="act" data-act="share"><span class="ic">🎁</span><span><b>Share the menu with friends</b><small>liff.shareTargetPicker() · carousel</small></span></button>
+    <button class="act danger" data-act="broken"><span class="ic">🐞</span><span><b>Send a broken card</b><small>See the validator block it, with exact paths</small></span></button>
+  </div>
+  <div class="hint">Open the <b>dx</b> panel (bottom-right, or Alt+Shift+D) → <b>Persona</b> tab and try <i>Guest</i> or <i>Expired Token</i>. Then press the buttons again. <a href="./">← Back to Playground</a></div>
+</div>
+<script type="module" src="./demo.js"></script>
+</body>
+</html>

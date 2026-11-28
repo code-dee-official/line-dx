@@ -1,0 +1,80 @@
+{
+  "type": "flex",
+  "altText": "Your receipt from Brown Cafe",
+  "contents": {
+    "type": "bubble",
+    "size": "mega",
+    "body": {
+      "type": "box",
+      "layout": "vertical",
+      "contents": [
+        { "type": "text", "text": "RECEIPT", "weight": "bold", "color": "#06C755", "size": "sm" },
+        { "type": "text", "text": "Brown Cafe", "weight": "bold", "size": "xxl", "margin": "md" },
+        { "type": "text", "text": "Siam Paragon, Bangkok", "size": "xs", "color": "#999999", "wrap": true },
+        { "type": "separator", "margin": "xxl" },
+        {
+          "type": "box",
+          "layout": "vertical",
+          "margin": "xxl",
+          "spacing": "sm",
+          "contents": [
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "contents": [
+                { "type": "text", "text": "Iced Matcha Latte", "size": "sm", "color": "#555555", "flex": 0 },
+                { "type": "text", "text": "฿95", "size": "sm", "color": "#111111", "align": "end" }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "contents": [
+                { "type": "text", "text": "Thai Tea Frappe", "size": "sm", "color": "#555555", "flex": 0 },
+                { "type": "text", "text": "฿75", "size": "sm", "color": "#111111", "align": "end" }
+              ]
+            },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "contents": [
+                { "type": "text", "text": "Croissant", "size": "sm", "color": "#555555", "flex": 0 },
+                { "type": "text", "text": "฿65", "size": "sm", "color": "#111111", "align": "end" }
+              ]
+            },
+            { "type": "separator", "margin": "xxl" },
+            {
+              "type": "box",
+              "layout": "horizontal",
+              "margin": "xxl",
+              "contents": [
+                { "type": "text", "text": "TOTAL", "size": "sm", "weight": "bold" },
+                { "type": "text", "text": "฿235", "size": "lg", "weight": "bold", "align": "end", "color": "#06C755" }
+              ]
+            }
+          ]
+        },
+        { "type": "separator", "margin": "xxl" },
+        {
+          "type": "box",
+          "layout": "horizontal",
+          "margin": "md",
+          "contents": [
+            { "type": "text", "text": "ORDER ID", "size": "xs", "color": "#AAAAAA", "flex": 0 },
+            { "type": "text", "text": "#743289384279", "color": "#AAAAAA", "size": "xs", "align": "end" }
+          ]
+        }
+      ]
+    },
+    "footer": {
+      "type": "box",
+      "layout": "vertical",
+      "spacing": "sm",
+      "contents": [
+        { "type": "button", "style": "primary", "action": { "type": "uri", "label": "View order", "uri": "https://example.com/orders/743289384279" } },
+        { "type": "button", "style": "link", "height": "sm", "action": { "type": "message", "label": "Contact store", "text": "I have a question about my order" } }
+      ]
+    },
+    "styles": { "footer": { "separator": true } }
+  }
+}

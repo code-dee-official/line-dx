@@ -1,0 +1,24 @@
+{
+  "type": "flex",
+  "altText": "Event invitation",
+  "contents": {
+    "type": "bubble",
+    "hero": { "type": "image", "url": "http://example.com/banner.png", "size": "full", "aspectRatio": "20:13", "aspectMode": "cover" },
+    "body": {
+      "type": "box",
+      "layout": "vertical",
+      "contents": [
+        { "type": "text", "text": "LINE DEV Meetup", "weight": "bold", "size": "xl" },
+        { "type": "text", "text": "" },
+        { "type": "button", "style": "primary", "action": { "type": "uri", "label": "Register", "uri": "www.example.com/register" } }
+      ]
+    },
+    "footer": {
+      "type": "box",
+      "layout": "vertical",
+      "contents": [
+        { "type": "button", "action": { "type": "postback", "data": "action=remind" } }
+      ]
+    }
+  }
+}

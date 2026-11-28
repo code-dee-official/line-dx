@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>line-dx Playground · Flex Message validator & preview</title>
+<meta name="description" content="Paste LINE Flex Message JSON and instantly see a visual preview, exact JSON paths for every error, and the 50 KB size budget. Free, open source, runs in your browser.">
+<meta property="og:title" content="line-dx Playground">
+<meta property="og:description" content="Validate and preview LINE Flex Messages instantly — exact JSON paths for every error.">
+<meta property="og:image" content="https://raw.githubusercontent.com/code-dee-official/line-dx/main/.github/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./playground.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="./logo.svg" alt="" width="30" height="30"><span>line-dx</span><em>playground</em></a>
+  <nav>
+    <a href="./demo.html">LIFF devtools demo</a>
+    <a href="https://www.npmjs.com/package/line-dx" target="_blank" rel="noopener">npm</a>
+    <a href="https://github.com/code-dee-official/line-dx" target="_blank" rel="noopener">GitHub ★</a>
+  </nav>
+</header>
+
+<main class="grid">
+  <section class="card editor-card">
+    <div class="toolbar">
+      <label class="select">
+        <span>Example</span>
+        <select id="example">
+          <option value="">Choose…</option>
+          <option value="receipt">Receipt (bubble)</option>
+          <option value="products">Products (carousel)</option>
+          <option value="broken">Common mistakes</option>
+        </select>
+      </label>
+      <div class="spacer"></div>
+      <button id="format" class="btn" title="Format JSON (⌘/Ctrl + S)">Format</button>
+      <button id="copy" class="btn">Copy</button>
+      <button id="share" class="btn primary">Share link</button>
+    </div>
+    <div class="editor">
+      <pre id="gutter" class="gutter" aria-hidden="true"></pre>
+      <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Flex Message JSON"></textarea>
+    </div>
+    <div class="meter">
+      <div class="meter-bar"><span id="meter-fill"></span></div>
+      <span id="meter-label">0 B / 50 KB</span>
+    </div>
+  </section>
+
+  <section class="side">
+    <div class="card preview-card">
+      <div class="card-head">
+        <h2>Preview</h2>
+        <span id="status" class="pill">—</span>
+        <div class="spacer"></div>
+        <label class="toggle"><input id="chatbg" type="checkbox" checked><span>Chat background</span></label>
+      </div>
+      <div id="preview" class="preview"></div>
+      <p class="note">Rendering is an approximation. Click buttons to inspect their actions. Confirm pixel details in the official <a href="https://developers.line.biz/flex-simulator/" target="_blank" rel="noopener">Flex Message Simulator</a>.</p>
+    </div>
+    <div class="card issues-card">
+      <div class="card-head"><h2>Issues</h2><span id="issue-count" class="pill">0</span></div>
+      <ul id="issues" class="issues"></ul>
+    </div>
+  </section>
+</main>
+
+<section class="install">
+  <div>
+    <h3>Catch these errors before LINE does</h3>
+    <p>The same validator runs in your code, your CI and your LIFF app.</p>
+  </div>
+  <code>npm install line-dx</code>
+  <code>npx line-dx validate card.json</code>
+</section>
+
+<div id="toast" class="toast" hidden></div>
+<script type="module" src="./playground.js"></script>
+</body>
+</html>

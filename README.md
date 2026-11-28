@@ -1,98 +1,164 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/code-dee-official/line-dx/main/.github/assets/logo.svg" width="128" height="128" alt="line-dx logo">
+  <img src="https://raw.githubusercontent.com/code-dee-official/line-dx/main/.github/assets/logo.svg" width="112" height="112" alt="line-dx logo">
 </p>
 
 <h1 align="center">line-dx</h1>
 
-[![npm version](https://img.shields.io/npm/v/line-dx.svg?color=06C755)](https://www.npmjs.com/package/line-dx)
-[![CI](https://github.com/code-dee-official/line-dx/actions/workflows/ci.yml/badge.svg)](https://github.com/code-dee-official/line-dx/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[![TypeScript](https://img.shields.io/badge/types-included-3178C6.svg?logo=typescript&logoColor=white)](#)
-[![Zero dependencies](https://img.shields.io/badge/dependencies-0-success.svg)](./package.json)
-[![Bundle size](https://img.shields.io/bundlephobia/minzip/line-dx?label=minzip)](https://bundlephobia.com/package/line-dx)
+<p align="center">
+  <b>The developer toolkit for LINE Flex Messages &amp; LIFF.</b><br>
+  See your Flex Message before you send it, catch every error with its exact JSON path,<br>
+  and build LIFF apps on localhost without a phone.
+</p>
 
-**English** | [ภาษาไทย](./README.th.md)
+<p align="center">
+  <a href="https://www.npmjs.com/package/line-dx"><img src="https://img.shields.io/npm/v/line-dx.svg?color=10B981" alt="npm version"></a>
+  <a href="https://github.com/code-dee-official/line-dx/actions/workflows/ci.yml"><img src="https://github.com/code-dee-official/line-dx/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/dependencies-0-10B981.svg" alt="Zero dependencies">
+  <img src="https://img.shields.io/badge/types-TypeScript-3178C6.svg?logo=typescript&logoColor=white" alt="TypeScript">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
+</p>
 
-**Developer experience toolkit for the LINE Messaging API (Flex Messages) and LINE LIFF.**
+<p align="center">
+  <a href="https://code-dee-official.github.io/line-dx/"><b>▶ Try the Playground</b></a> ·
+  <a href="https://code-dee-official.github.io/line-dx/demo.html"><b>LIFF devtools demo</b></a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="./README.th.md">ภาษาไทย</a>
+</p>
 
-- 🧱 **Strict Flex Message types**, plus a chainable `FlexBuilder` and tiny functional helpers
-- 🛡️ **`validateFlexPayload()`** catches the mistakes that otherwise come back as an opaque `400 Bad Request`, and reports the **exact JSON path**
-- 🧪 **LIFF mock engine.** `createLiffClient()` uses the real `@line/liff` in production and switches to an instant, offline mock on `localhost`
-- 🎭 **Personas.** Switch between Admin, Guest and Expired Token users to test every auth branch without a phone
-- 📤 **Simulated `sendMessages()` / `shareTargetPicker()`** validate your payload and print a readable preview to the console
-- 📦 Zero runtime dependencies, dual ESM/CJS, tree-shakeable, Node ≥ 18 and all modern browsers
-
-```bash
-npm install line-dx
-# Only needed for real (non-mock) LIFF mode:
-npm install @line/liff
-```
+<p align="center">
+  <a href="https://code-dee-official.github.io/line-dx/"><img src="https://raw.githubusercontent.com/code-dee-official/line-dx/main/.github/assets/playground.jpg" alt="line-dx playground: Flex JSON on the left, live preview and exact error paths on the right" width="900"></a>
+</p>
 
 ---
 
-## Table of contents
+## Why line-dx?
 
-- [Quick start](#quick-start)
-- [Flex Messages](#flex-messages)
-  - [Functional helpers](#functional-helpers)
-  - [Chainable FlexBuilder](#chainable-flexbuilder)
-  - [Validation](#validation)
-- [LIFF](#liff)
-  - [Mock vs. real mode](#mock-vs-real-mode)
-  - [Personas](#personas)
-  - [sendMessages and shareTargetPicker](#sendmessages-and-sharetargetpicker)
-  - [Testing with the mock engine](#testing-with-the-mock-engine)
-- [API reference](#api-reference)
-- [Subpath imports](#subpath-imports)
-- [FAQ](#faq)
-- [Contributing](#contributing)
-- [License](#license)
+Sending an invalid Flex Message to LINE gets you a generic `400 Bad Request`, often after a deploy, sometimes in front of a customer. Testing a LIFF app means pushing to a public URL and opening it on your phone.
+
+**line-dx moves all of that to your editor, your terminal and localhost:**
+
+```text
+$ npx line-dx validate examples/broken.json
+
+✖ examples/broken.json  525 B / 50.00 KB
+    error   $.contents.hero.url  examples/broken.json:6:32
+            URL "http://example.com/banner.png" must start with one of: https://. (INVALID_URL_SCHEME)
+    error   $.contents.body.contents[1].text  examples/broken.json:12:27
+            "text" must not be an empty string (LINE rejects it with 400 Bad Request). (EMPTY_TEXT)
+    error   $.contents.body.contents[2].action.uri  examples/broken.json:13:97
+            URL "www.example.com/register" must start with one of: https://, line://, tel:. (INVALID_URL_SCHEME)
+    error   $.contents.footer.contents[0].action.label  examples/broken.json:20:29
+            "label" is required and must be a non-empty string. (MISSING_FIELD)
+
+1 file · 1 invalid · 4 errors · 0 warnings
+```
+
+| | Feature | What you get |
+| --- | --- | --- |
+| 👀 | **Visual Flex preview** | `renderFlexHtml()` turns Flex JSON into HTML that looks like the LINE chat, in the browser *and* in Node |
+| 🛡️ | **Validator with exact paths** | 50 KB limit, 12-bubble carousels, URL schemes, empty text, missing labels… with `file:line:column` |
+| 🧪 | **LIFF mock engine** | `createLiffClient()` uses real `@line/liff` in production and an instant offline mock on localhost |
+| 🧰 | **In-app devtools** | A floating panel: every sent message rendered, blocked payloads explained, one-click persona switching |
+| 🎭 | **Personas** | Admin, Guest (external browser) and Expired Token, so you can test every auth branch |
+| ⌨️ | **CLI** | `npx line-dx validate` for CI, `npx line-dx preview --open` for a quick look |
+| 🧱 | **Typed builders** | Strict Flex types, a chainable `FlexBuilder` and tiny functional helpers |
+| 📦 | **Zero dependencies** | ESM + CJS, tree-shakeable, Node ≥ 18 and every modern browser |
 
 ---
 
 ## Quick start
 
+```bash
+npm install line-dx
+```
+
+### 1. Bot / server: validate before you push
+
 ```ts
-import { createLiffClient, FlexBuilder, text, button, uriAction } from 'line-dx';
+import { messagingApi } from '@line/bot-sdk';
+import { FlexBuilder, text, button, uriAction } from 'line-dx';
 
-const liff = createLiffClient({ liffId: import.meta.env.VITE_LIFF_ID });
-await liff.init(); // instant on localhost, real LIFF in production
-
-const profile = await liff.getProfile();
+const client = new messagingApi.MessagingApiClient({ channelAccessToken: process.env.CHANNEL_ACCESS_TOKEN! });
 
 const message = FlexBuilder.bubble()
-  .body([text(`Hi ${profile.displayName} 👋`, { weight: 'bold', size: 'xl' })])
-  .footer([button(uriAction('Open shop', 'https://example.com'), { style: 'primary' })])
-  .toMessage('Welcome!');
+  .body([text('Order confirmed ✅', { weight: 'bold', size: 'xl' })])
+  .footer([button(uriAction('View order', 'https://example.com/o/42'), { style: 'primary' })])
+  .toMessage('Order confirmed');
 
-await liff.sendMessages([message]); // validated before sending
+const checked = FlexBuilder.message(message.altText, message.contents).buildOrThrow(); // throws with exact paths
+await client.pushMessage({ to: userId, messages: [checked] });
 ```
 
-On `http://localhost:5173` the console shows:
+### 2. LIFF app: develop on localhost
 
+```ts
+import { createLiffClient } from 'line-dx';
+
+const liff = createLiffClient({ liffId: import.meta.env.VITE_LIFF_ID });
+if (liff.mode === 'mock') {
+  // only on localhost, and loaded as a separate chunk
+  import('line-dx/devtools').then(({ mountDevtools }) => mountDevtools(liff));
+}
+
+await liff.init();                         // instant on localhost, real LIFF in production
+const profile = await liff.getProfile();
+await liff.sendMessages([message]);        // validated first, then shown in the devtools
 ```
-[line-dx] 🧪 LIFF mock engine active for 1234567890-AbCdEfGh — persona: Admin "Admin (mock)" (in LINE app, logged in, ios)
-[line-dx] 📤 sendMessages() — 1 message (361 B) as "Admin (mock)"
-  #0 flex  altText="Welcome!"
-       bubble
-         body: box vertical
-           text "Hi Admin (mock) 👋" (bold, xl)
-         footer: box vertical
-           button (primary) [uri "Open shop"] → https://example.com
-  ↳ Paste the JSON into https://developers.line.biz/flex-simulator/ for a pixel preview.
+
+### 3. CLI and CI
+
+```bash
+npx line-dx validate messages/*.json        # exit code 1 on errors → perfect for CI
+npx line-dx preview card.json --open        # render to HTML and open in your browser
+cat card.json | npx line-dx validate -      # read from stdin
 ```
 
 ---
 
-## Flex Messages
+## Devtools for LIFF apps
 
-All builders return **plain JSON objects** that match the [Messaging API spec](https://developers.line.biz/en/reference/messaging-api/#flex-message), so you can pass them straight to `@line/bot-sdk`, `fetch`, or LIFF.
+<p align="center">
+  <a href="https://code-dee-official.github.io/line-dx/demo.html"><img src="https://raw.githubusercontent.com/code-dee-official/line-dx/main/.github/assets/devtools.jpg" alt="line-dx devtools panel showing a blocked sendMessages call with exact JSON paths" width="900"></a>
+</p>
+
+```ts
+import { mountDevtools } from 'line-dx/devtools';
+const devtools = mountDevtools(liff, { position: 'bottom-right', open: false });
+```
+
+- **Messages**: every `sendMessages()` / `shareTargetPicker()` call, rendered like the LINE chat. Blocked payloads list each error with its path. One click copies the JSON or opens it in the Playground.
+- **Persona**: switch between Admin, Guest and Expired Token, or log in and out, then watch your app react.
+- **Context**: `getContext()`, OS, language and the decoded ID token at a glance.
+- Toggle with **Alt + Shift + D**. Runs inside a Shadow DOM, so it never clashes with your CSS.
+
+[**Open the live demo →**](https://code-dee-official.github.io/line-dx/demo.html)
+
+---
+
+## Visual Flex preview
+
+```ts
+import { renderFlexHtml, renderChatHtml, FLEX_PREVIEW_CSS } from 'line-dx/render';
+
+element.innerHTML = `<style>${FLEX_PREVIEW_CSS}</style>${renderFlexHtml(message)}`;
+// or a chat-style transcript of several messages:
+element.innerHTML = renderChatHtml([textMessage('Hi!'), message]);
+```
+
+- Works in Node (returns a string), so you can render previews in Storybook, emails, admin dashboards or snapshot tests.
+- **Safe for untrusted JSON**: text is escaped and only valid colors, lengths and `https://` images are emitted.
+- Use `bindFlexActions(element, (action) => …)` to react when buttons are clicked.
+- Rendering approximates the LINE app. Confirm pixel-level details in the official [Flex Message Simulator](https://developers.line.biz/flex-simulator/).
+
+---
+
+## Building messages
 
 ### Functional helpers
 
 ```ts
 import { bubble, carousel, vbox, hbox, text, span, image, button, separator,
-         uriAction, postbackAction, flexMessage } from 'line-dx';
+         postbackAction, flexMessage } from 'line-dx';
 
 const product = (name: string, price: number, id: string) =>
   bubble({
@@ -107,10 +173,7 @@ const product = (name: string, price: number, id: string) =>
     footer: vbox([button(postbackAction('Add to cart', `action=add&id=${id}`), { style: 'primary' })]),
   });
 
-const message = flexMessage('New arrivals', carousel([
-  product('Matcha Latte', 95, 'p1'),
-  product('Thai Tea', 75, 'p2'),
-]));
+const message = flexMessage('New arrivals', carousel([product('Matcha Latte', 95, 'p1'), product('Thai Tea', 75, 'p2')]));
 ```
 
 Every helper is fully typed. Typos like `size: 'big'` or `layout: 'row'` are compile-time errors.
@@ -118,200 +181,99 @@ Every helper is fully typed. Typos like `size: 'big'` or `layout: 'row'` are com
 ### Chainable FlexBuilder
 
 ```ts
-import { FlexBuilder, text, button, image, uriAction } from 'line-dx';
-
 const receipt = FlexBuilder.bubble()
   .size('mega')
   .hero(image('https://cdn.example.com/hero.png', { size: 'full', aspectMode: 'cover' }))
-  .body(
-    FlexBuilder.box('vertical')
-      .spacing('md')
-      .padding('20px')
-      .add(text('RECEIPT', { weight: 'bold', color: '#06C755' }))
-      .add(text('Order #1042', { size: 'xl', weight: 'bold' })),
-  )
+  .body(FlexBuilder.box('vertical').spacing('md').add(text('RECEIPT', { color: '#06C755' }), text('#1042', { size: 'xl' })))
   .footer([button(uriAction('View order', 'https://example.com/orders/1042'))])
   .styles({ footer: { separator: true } });
 
-const message = receipt.toMessage('Your receipt for order #1042');
-
-// Carousels accept builders or plain bubbles
-const deck = FlexBuilder.carousel().add(receipt, receipt).toMessage('Orders');
-
-// Validate at build time
-const safe = FlexBuilder.message('Orders', deck.contents).buildOrThrow();
+const message = receipt.toMessage('Your receipt');                    // plain JSON
+const safe = FlexBuilder.message('Your receipt', receipt).buildOrThrow(); // validated
 ```
 
-`build()` always returns a deep copy, so a builder can be reused as a template.
+`build()` returns a deep copy, so builders double as templates.
 
-### Validation
+---
+
+## Validation rules
 
 ```ts
 import { validateFlexPayload } from 'line-dx';
 
-const result = validateFlexPayload(message);
-
-if (!result.valid) {
-  console.table(result.errors);
-  // ┌─────────┬────────────────────────────────────────────────────────┬──────────────┬─────────────────────────────────┐
-  // │ (index) │ path                                                   │ code         │ message                         │
-  // ├─────────┼────────────────────────────────────────────────────────┼──────────────┼─────────────────────────────────┤
-  // │ 0       │ '$.contents.contents[3].body.contents[0].text'         │ 'EMPTY_TEXT' │ '"text" must not be an empty…'  │
-  // └─────────┴────────────────────────────────────────────────────────┴──────────────┴─────────────────────────────────┘
-}
+const { valid, errors, warnings, byteSize } = validateFlexPayload(message);
 ```
-
-It accepts a full Flex Message (`{ type: 'flex', altText, contents }`) or a bare `bubble` / `carousel`.
 
 | Rule | Code | Severity |
 | --- | --- | --- |
-| Container JSON exceeds **50 KB** (UTF-8 bytes) | `PAYLOAD_TOO_LARGE` | error |
+| Container JSON exceeds **50 KB** (UTF-8 bytes, so Thai text is measured correctly) | `PAYLOAD_TOO_LARGE` | error |
 | A single bubble exceeds 30 KB | `BUBBLE_TOO_LARGE` | warning |
-| Carousel has more than **12** bubbles | `CAROUSEL_TOO_MANY_BUBBLES` | error |
-| Carousel has 0 bubbles | `CAROUSEL_EMPTY` | error |
+| Carousel has more than **12** bubbles, or none | `CAROUSEL_TOO_MANY_BUBBLES` / `CAROUSEL_EMPTY` | error |
 | `uri` action not `https://`, `line://` or `tel:` | `INVALID_URL_SCHEME` | error |
 | Image / icon / video URL not `https://` | `INVALID_URL_SCHEME` | error |
-| `text` component or span with `""` | `EMPTY_TEXT` | error |
-| Text that is only whitespace | `WHITESPACE_TEXT` | warning |
-| Missing `altText`, or longer than 1500 chars | `MISSING_FIELD` / `ALT_TEXT_TOO_LONG` | error |
-| Postback `data` longer than 300 chars | `VALUE_TOO_LONG` | error |
-| Unknown component/action type, span outside text, video outside hero | `INVALID_TYPE` | error |
-| Invalid box `layout`, bubble `size`, datetime picker `mode` | `INVALID_VALUE` | error |
-| Missing required field (button `action`, button label, `uri`, `data` …) | `MISSING_FIELD` | error |
-| Not an object / not JSON-serializable | `INVALID_PAYLOAD` | error |
+| `text` or span is `""` | `EMPTY_TEXT` | error |
+| Text is only whitespace | `WHITESPACE_TEXT` | warning |
+| Missing or overly long `altText` (> 1500) | `MISSING_FIELD` / `ALT_TEXT_TOO_LONG` | error |
+| Postback `data` longer than 300 characters | `VALUE_TOO_LONG` | error |
+| Unknown types, span outside text, video outside hero | `INVALID_TYPE` | error |
+| Invalid `layout`, bubble `size`, datetime picker `mode` | `INVALID_VALUE` | error |
+| Missing button `action` / label, `uri`, `data`… | `MISSING_FIELD` | error |
 
-Override limits per call:
+All limits are configurable: `validateFlexPayload(msg, { maxBytes, maxCarouselBubbles, allowedUriSchemes, allowedMediaSchemes })`.
 
-```ts
-validateFlexPayload(message, {
-  maxBytes: 30 * 1024,
-  maxCarouselBubbles: 10,
-  allowedUriSchemes: ['https://', 'line://', 'tel:', 'http://'],
-});
-```
+Need editor integration? `locateJsonPath(source, path)` maps any error path back to `{ line, column, start, end }` in the original JSON text.
 
 ---
 
-## LIFF
+## LIFF mock engine
 
-### Mock vs. real mode
-
-```ts
-import { createLiffClient } from 'line-dx';
-
-const liff = createLiffClient({
-  liffId: '1234567890-AbCdEfGh',
-  mock: 'auto', // default
-});
-```
-
-| `mock` | Behavior |
+| `mock` option | Behavior |
 | --- | --- |
-| `'auto'` (default) | Mock engine on `localhost`, `127.0.0.1`, `[::1]`; real `@line/liff` everywhere else |
-| `true` | Always use the mock engine (Storybook, unit tests, demos) |
-| `false` | Always use the real SDK |
+| `'auto'` (default) | Mock on `localhost`, `127.0.0.1`, `[::1]`; real `@line/liff` everywhere else |
+| `true` | Always mock (Storybook, unit tests, demos) |
+| `false` | Always real |
 
-In real mode, `@line/liff` is loaded with a lazy `import()` on `init()`, so it never ends up in your bundle unless you need it. You can also pass it in yourself:
-
-```ts
-import liffSdk from '@line/liff';
-const liff = createLiffClient({ liffId, mock: false, sdk: liffSdk });
-```
+`@line/liff` is an optional peer dependency, loaded lazily only in real mode. You can also inject it: `createLiffClient({ liffId, sdk: liff })`.
 
 ### Personas
 
-The mock engine ships with three users that cover the usual auth branches:
-
-| Persona | `isInClient()` | `isLoggedIn()` | `getOS()` | Behavior |
+| Persona | In LINE app | Logged in | OS | Behavior |
 | --- | --- | --- | --- | --- |
-| `admin` (default) | `true` | `true` | `ios` | Everything works; friend of the OA; has an email in the ID token |
-| `guest` | `false` | `false` | `web` | External browser. `getProfile()` throws `UNAUTHORIZED` until `login()`; `sendMessages()` throws `FORBIDDEN` |
-| `expired` | `true` | `true` | `android` | Authenticated calls reject with code `401` until `login()` refreshes the token |
+| `admin` (default) | ✅ | ✅ | ios | Everything works; friend of the OA; email in the ID token |
+| `guest` | ❌ | ❌ | web | `getProfile()` → `UNAUTHORIZED` until `login()`; `sendMessages()` → `FORBIDDEN` |
+| `expired` | ✅ | ✅ | android | Authenticated calls → `401` until `login()` refreshes the token |
 
 ```ts
-const liff = createLiffClient({ liffId, mockOptions: { persona: 'guest' } });
-await liff.init();
-
-liff.isLoggedIn();          // false
-liff.login();               // mock login, no redirect
-await liff.getProfile();    // { userId: 'U…guest', displayName: 'Guest (mock)' }
-
+const liff = createLiffClient({ liffId, mockOptions: { persona: 'guest', latency: 300 } });
 liff.switchPersona('expired');
-await liff.getProfile();    // ❌ LineDxError { code: '401' }
+liff.switchPersona(definePersona({ id: 'somchai', language: 'th', profile: { userId: 'U1', displayName: 'สมชาย' } }));
 ```
 
-Custom personas:
+### Events
 
 ```ts
-import { definePersona } from 'line-dx';
-
-const thaiAndroidUser = definePersona(
-  { id: 'somchai', label: 'Somchai', language: 'th', os: 'android',
-    profile: { userId: 'U123', displayName: 'สมชาย' } },
-  'admin', // base persona to inherit from
-);
-
-const liff = createLiffClient({
-  liffId,
-  mockOptions: { personas: { somchai: thaiAndroidUser }, persona: 'somchai' },
+const off = liff.subscribe((event) => {
+  // event.type: 'init' | 'send' | 'blocked' | 'warning' | 'error' | 'state'
+  if (event.type === 'blocked') analytics.track('flex_blocked', { errors: event.errors.length });
 });
 ```
 
-A handy dev-only switcher:
+### Testing
 
 ```ts
-if (liff.mode === 'mock') {
-  (window as any).persona = (id: string) => liff.switchPersona(id);
-  // In DevTools: persona('guest')
-}
-```
-
-### sendMessages and shareTargetPicker
-
-In **both** modes, messages are validated before they are sent (disable with `validateMessages: false`). Invalid payloads throw a `FlexValidationError` whose `errors` carry paths prefixed with the message index:
-
-```ts
-try {
-  await liff.sendMessages([greeting, brokenCard]);
-} catch (e) {
-  if (e instanceof FlexValidationError) {
-    e.errors[0].path; // '$[1].contents.body.contents[2].action.uri'
-  }
-}
-```
-
-In **mock** mode the call is recorded, a tree preview is logged, and nothing leaves your machine:
-
-```ts
-await liff.shareTargetPicker([message]);   // → { status: 'success' }
-liff.getSentMessages();                     // [{ via: 'shareTargetPicker', personaId: 'admin', messages: [...], timestamp }]
-```
-
-Simulate the user closing the picker with `mockOptions: { shareTargetPickerResult: 'cancel' }` (it then resolves to `undefined`, like the real SDK).
-
-### Testing with the mock engine
-
-```ts
-import { describe, it, expect } from 'vitest';
 import { createLiffClient } from 'line-dx';
-import { sendWelcome } from '../src/welcome';
 
-describe('sendWelcome', () => {
-  it('sends a valid welcome card', async () => {
-    const liff = createLiffClient({ liffId: 'test', mock: true, logger: false });
-    await liff.init();
+it('sends a welcome card', async () => {
+  const liff = createLiffClient({ liffId: 'test', mock: true, logger: false });
+  await liff.init();
+  await sendWelcome(liff);
+  expect(liff.getSentMessages()[0].messages[0]).toMatchObject({ type: 'flex', altText: 'Welcome!' });
+});
 
-    await sendWelcome(liff);
-
-    const [sent] = liff.getSentMessages();
-    expect(sent.messages[0]).toMatchObject({ type: 'flex', altText: 'Welcome!' });
-  });
-
-  it('asks guests to log in', async () => {
-    const liff = createLiffClient({ liffId: 'test', mock: true, logger: false, mockOptions: { persona: 'guest' } });
-    await liff.init();
-    await expect(sendWelcome(liff)).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
-  });
+it('asks guests to log in', async () => {
+  const liff = createLiffClient({ liffId: 'test', mock: true, logger: false, mockOptions: { persona: 'guest' } });
+  await liff.init();
+  await expect(sendWelcome(liff)).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
 });
 ```
 
@@ -319,151 +281,137 @@ describe('sendWelcome', () => {
 
 ## API reference
 
-### Flex: helpers
-
-| Function | Returns | Notes |
-| --- | --- | --- |
-| `bubble(options?)` | `FlexBubble` | `header`, `hero`, `body`, `footer`, `size`, `styles`, `action` … |
-| `carousel(bubbles)` | `FlexCarousel` | Max 12 bubbles |
-| `flexMessage(altText, contents, quickReply?)` | `FlexMessage` | Ready to send |
-| `textMessage(text)` | `TextMessage` | Plain text message |
-| `box(layout, contents?, options?)` | `FlexBox` | `layout`: `vertical` \| `horizontal` \| `baseline` |
-| `vbox` / `hbox` / `baseline(contents?, options?)` | `FlexBox` | Layout shorthands |
-| `text(value \| spans, options?)` | `FlexText` | Pass `span[]` for rich text |
-| `span(text, options?)` | `FlexSpan` | Only inside `text()` |
-| `button(action, options?)` | `FlexButton` | |
-| `image(url, options?)` | `FlexImage` | HTTPS only |
-| `icon(url, options?)` | `FlexIcon` | Baseline boxes only |
-| `separator(options?)` | `FlexSeparator` | |
-| `video(url, previewUrl, altContent, options?)` | `FlexVideo` | Hero only |
-| `uriAction(label, uri, desktopUri?)` | `UriAction` | |
-| `messageAction(label, text)` | `MessageAction` | |
-| `postbackAction(label, data, options?)` | `PostbackAction` | `displayText`, `inputOption`, `fillInText` |
-| `datetimePickerAction(label, data, mode, options?)` | `DatetimePickerAction` | |
-| `clipboardAction(label, text)` | `ClipboardAction` | |
-| `cameraAction` / `cameraRollAction` / `locationAction(label)` | Action | Quick reply only |
-
-### Flex: builder
+<details>
+<summary><b>Flex: helpers, builder, validation</b></summary>
 
 | API | Description |
 | --- | --- |
-| `FlexBuilder.bubble()` | `BubbleBuilder`: `.size()` `.direction()` `.header()` `.hero()` `.body()` `.footer()` `.styles()` `.action()` `.build()` `.toMessage(altText)` |
-| `FlexBuilder.carousel()` | `CarouselBuilder`: `.add(...bubbles)` `.length` `.build()` `.toMessage(altText)` |
-| `FlexBuilder.box(layout?)` | `BoxBuilder`: `.add(...)` `.spacing()` `.margin()` `.padding()` `.background()` `.cornerRadius()` `.flex()` `.action()` `.set(props)` `.build()` |
-| `FlexBuilder.message(altText, container)` | `MessageBuilder`: `.quickReply()` `.build()` `.validate(opts?)` `.buildOrThrow(opts?)` |
+| `bubble(opts)` · `carousel(bubbles)` · `flexMessage(altText, contents, quickReply?)` · `textMessage(text)` | Containers and messages |
+| `box(layout, contents, opts)` · `vbox` · `hbox` · `baseline` | Boxes |
+| `text(value \| spans, opts)` · `span` · `button(action, opts)` · `image(url, opts)` · `icon` · `separator` · `video` | Components |
+| `uriAction` · `messageAction` · `postbackAction` · `datetimePickerAction` · `clipboardAction` · `cameraAction` · `cameraRollAction` · `locationAction` | Actions |
+| `FlexBuilder.bubble()` · `.carousel()` · `.box(layout)` · `.message(altText, container)` | Chainable builders (`.build()`, `.toMessage()`, `.validate()`, `.buildOrThrow()`) |
+| `validateFlexPayload(payload, opts?)` | `{ valid, errors, warnings, byteSize }` |
+| `validateMessages(messages, opts?)` | Validate a LIFF / Messaging API message array (1–5 messages) |
+| `locateJsonPath(source, path)` · `indexJsonPaths(source)` | Map error paths to line/column |
+| `getByteSize` · `formatBytes` · `isFlexMessage` · `renderMessagePreview` · `FLEX_LIMITS` | Utilities |
 
-Section methods (`header`, `body`, `footer`) accept a `FlexBox`, a `BoxBuilder`, or an array of components (wrapped in a vertical box).
+</details>
 
-### Flex: validation and utilities
+<details>
+<summary><b>Render: <code>line-dx/render</code></b></summary>
 
 | API | Description |
 | --- | --- |
-| `validateFlexPayload(payload, options?)` | Returns `{ valid, errors, warnings, byteSize }` |
-| `validateMessages(messages, options?)` | Validates a LIFF message array (1–5 messages; flex, text, image, sticker) |
-| `getByteSize(value)` | UTF-8 byte length of `JSON.stringify(value)` |
-| `formatBytes(bytes)` | `"1.23 KB"` |
-| `renderMessagePreview(message)` | Multi-line tree preview string |
-| `isFlexMessage(value)` | Type guard |
-| `FLEX_LIMITS` | Default limits used by the validator |
+| `renderFlexHtml(messageOrContainer)` | HTML string of a bubble/carousel |
+| `renderChatHtml(messages, { avatar? })` | Chat-style transcript (flex, text, image, sticker) |
+| `renderFlexDocument(messages, { title? })` | Complete standalone HTML page |
+| `FLEX_PREVIEW_CSS` | Stylesheet for rendered output (scoped to `.ldx-root`) |
+| `bindFlexActions(element, handler)` | Browser: handle clicks on rendered actions |
+| `createPlaygroundUrl(payload, base?)` · `readPlaygroundHash(hash)` | Shareable Playground links |
+| `describeAction(action)` · `escapeHtml(value)` · `FLEX_SCALES` | Utilities |
 
-`FlexValidationOptions`:
+</details>
 
-| Option | Default |
-| --- | --- |
-| `maxBytes` | `51200` (50 KB) |
-| `maxBubbleBytes` | `30720` (30 KB, warning only) |
-| `maxCarouselBubbles` | `12` |
-| `allowedUriSchemes` | `['https://', 'line://', 'tel:']` |
-| `allowedMediaSchemes` | `['https://']` |
+<details>
+<summary><b>LIFF: <code>createLiffClient(config)</code></b></summary>
 
-### LIFF: `createLiffClient(config)`
-
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `liffId` | `string` | required | Your LIFF app ID |
-| `mock` | `boolean \| 'auto'` | `'auto'` | See [mode table](#mock-vs-real-mode) |
-| `mockOptions.persona` | `'admin' \| 'guest' \| 'expired' \| string \| LiffPersona` | `'admin'` | Starting persona |
-| `mockOptions.personas` | `Record<string, LiffPersona>` | | Extra personas |
-| `mockOptions.latency` | `number` (ms) | `0` | Artificial delay for async calls |
-| `mockOptions.shareTargetPickerResult` | `'success' \| 'cancel'` | `'success'` | |
-| `mockOptions.endpointUrl` | `string` | `location.origin` | Reported by `getContext()` |
-| `withLoginOnExternalBrowser` | `boolean` | | Passed to `liff.init()` |
-| `sdk` | `LiffSdk` | lazy `import('@line/liff')` | Inject the SDK yourself |
-| `hostname` | `string` | `location.hostname` | Override auto-detection |
-| `validateMessages` | `boolean` | `true` | Validate before `sendMessages` / `shareTargetPicker` |
-| `validationOptions` | `FlexValidationOptions` | | Forwarded to the validator |
-| `logger` | `{ log, warn, error } \| false` | `console` | `false` silences output |
-
-### LIFF: client methods
-
-| Method | Mock behavior |
-| --- | --- |
-| `init()` | Instant (or `latency`), idempotent, retryable after failure |
-| `isInClient()` / `isLoggedIn()` | From persona |
-| `login(options?)` / `logout()` | Toggle logged-in state; `login()` also refreshes an expired token |
-| `getProfile()` | Persona profile; throws `UNAUTHORIZED` / `401` |
-| `getContext()` | `utou` in client, `external` otherwise; `null` before init |
-| `getOS()` / `getLanguage()` | From persona |
-| `getAccessToken()` / `getIDToken()` / `getDecodedIDToken()` | Mock token and unsigned mock JWT (`exp` in the past for `expired`) |
-| `getFriendship()` | `{ friendFlag }` from persona |
-| `isApiAvailable(name)` | `shareTargetPicker` requires login; sub-window APIs require in-client |
-| `sendMessages(messages)` | Validates, records, logs preview; `FORBIDDEN` outside the LINE app |
-| `shareTargetPicker(messages, options?)` | Validates, records, logs; returns `{ status: 'success' }` or `undefined` |
-| `openWindow(params)` / `closeWindow()` | Logged |
-| `switchPersona(p)` / `getPersona()` / `listPersonas()` | **Mock only** |
-| `getSentMessages()` / `clearSentMessages()` | **Mock only** |
-| `mode` / `liffId` / `initialized` / `sdk` | Read-only properties |
-
-### Errors
-
-| Class | `code` | When |
+| Option | Default | Description |
 | --- | --- | --- |
-| `LineDxError` | `INVALID_CONFIG`, `NOT_INITIALIZED`, `UNAUTHORIZED`, `401`, `FORBIDDEN`, `UNKNOWN_PERSONA`, `MOCK_ONLY`, `SDK_NOT_FOUND` | Base class for everything |
-| `FlexValidationError` | `FLEX_VALIDATION_FAILED` | Invalid payload; `.errors: FlexValidationIssue[]` |
+| `liffId` | required | Your LIFF ID |
+| `mock` | `'auto'` | `true` / `false` / `'auto'` |
+| `mockOptions.persona` | `'admin'` | `'admin' \| 'guest' \| 'expired' \| string \| LiffPersona` |
+| `mockOptions.personas` | | Extra personas |
+| `mockOptions.latency` | `0` | Artificial delay (ms) |
+| `mockOptions.shareTargetPickerResult` | `'success'` | or `'cancel'` |
+| `mockOptions.endpointUrl` | `location.origin` | Reported by `getContext()` |
+| `withLoginOnExternalBrowser` | | Passed to `liff.init()` |
+| `sdk` | lazy `import('@line/liff')` | Inject the SDK |
+| `hostname` | `location.hostname` | Override auto-detection |
+| `validateMessages` | `true` | Validate before sending |
+| `validationOptions` | | Forwarded to the validator |
+| `logger` | `console` | `{ log, warn, error }` or `false` |
 
----
+**Client methods:** `init` · `isInClient` · `isLoggedIn` · `login` · `logout` · `getOS` · `getLanguage` · `getContext` · `getProfile` · `getAccessToken` · `getIDToken` · `getDecodedIDToken` · `getFriendship` · `isApiAvailable` · `sendMessages` · `shareTargetPicker` · `openWindow` · `closeWindow` · `subscribe`<br>
+**Mock only:** `switchPersona` · `getPersona` · `listPersonas` · `getSentMessages` · `clearSentMessages`<br>
+**Properties:** `mode` · `liffId` · `initialized` · `sdk`
 
-## Subpath imports
+</details>
 
-Everything is exported from `line-dx`, and also from two lighter subpaths:
+<details>
+<summary><b>Devtools: <code>line-dx/devtools</code></b></summary>
 
-```ts
-import { validateFlexPayload, FlexBuilder } from 'line-dx/flex'; // server-side / bot code
-import { createLiffClient } from 'line-dx/liff';                 // front-end
-```
+`mountDevtools(client, options?)` → `{ open(), close(), toggle(), unmount(), element }`
 
-The package is side-effect free, so bundlers tree-shake whatever you don't use.
+| Option | Default | Description |
+| --- | --- | --- |
+| `position` | `'bottom-right'` | or `'bottom-left'` |
+| `open` | `false` | Open immediately |
+| `container` | `document.body` | Where to mount |
+| `hotkey` | `true` | Alt+Shift+D toggles |
+| `playgroundUrl` | hosted Playground | Base for "Open in Playground" |
+| `maxEntries` | `50` | Log size |
+
+</details>
+
+<details>
+<summary><b>CLI: <code>npx line-dx</code></b></summary>
+
+| Command | Options |
+| --- | --- |
+| `line-dx validate <file...>` | `--json`, `--quiet`, `--no-warnings`, `--max-bytes <n>`; `-` reads stdin |
+| `line-dx preview <file...>` | `-o, --out <file>` (default `line-dx-preview.html`), `--open` |
+
+Accepts a Flex Message, a bare bubble/carousel, an array of messages, or a Messaging API body (`{ "messages": [...] }`). Exit codes: `0` valid · `1` invalid · `2` usage error.
+
+</details>
+
+<details>
+<summary><b>Errors</b></summary>
+
+| Class | `code` |
+| --- | --- |
+| `LineDxError` | `INVALID_CONFIG`, `NOT_INITIALIZED`, `UNAUTHORIZED`, `401`, `FORBIDDEN`, `UNKNOWN_PERSONA`, `MOCK_ONLY`, `SDK_NOT_FOUND` |
+| `FlexValidationError` | `FLEX_VALIDATION_FAILED`, with `.errors: FlexValidationIssue[]` |
+
+</details>
+
+### Subpath imports
+
+| Import | Contents |
+| --- | --- |
+| `line-dx` | Everything |
+| `line-dx/flex` | Types, builders, validator (server-friendly) |
+| `line-dx/render` | HTML renderer |
+| `line-dx/liff` | LIFF client and mock engine |
+| `line-dx/devtools` | Devtools panel |
 
 ---
 
 ## FAQ
 
-**Can I use the Flex tools on the server with `@line/bot-sdk`?**
-Yes. Everything under `line-dx/flex` is plain JSON with no browser APIs. Run `validateFlexPayload()` before `client.pushMessage()` to get readable errors instead of a `400`.
+**Is the preview pixel-perfect?** It's a close approximation of the LINE app's layout (flex, spacing, sizes, buttons, carousels). For pixel-level checks, use the official [Flex Message Simulator](https://developers.line.biz/flex-simulator/).
 
-**Does the mock engine make network requests?**
-No. It never touches the network and never loads `@line/liff`.
+**Does the mock engine make network requests?** No. It never touches the network and never loads `@line/liff`.
 
-**How do I preview the visual layout?**
-The console preview shows structure. For pixels, paste the JSON into the official [Flex Message Simulator](https://developers.line.biz/flex-simulator/).
+**Will the devtools ship to production?** Not if you load them with a dynamic `import('line-dx/devtools')` inside `if (liff.mode === 'mock')` (as in the Quick start). Bundlers put them in a separate chunk that is only downloaded on localhost.
 
-**My production site runs on `localhost` behind a proxy.**
-Pass `mock: false` explicitly, or set `hostname`.
+**My production site runs on `localhost` behind a proxy.** Pass `mock: false` or set `hostname`.
 
 ---
 
 ## Contributing
 
-PRs are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md).
+PRs welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ```bash
 npm install
-npm test
-npm run build
+npm test            # vitest
+npm run playground  # http://localhost:5173
 ```
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE) © line-dx contributors
 
 > line-dx is a community project and is not affiliated with or endorsed by LY Corporation. LINE and LIFF are trademarks of LY Corporation.

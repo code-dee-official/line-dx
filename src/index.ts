@@ -4,6 +4,7 @@
  * @packageDocumentation
  */
 export * from './flex/index';
+export * from './render/index';
 export {
   createLiffClient,
   isLocalHostname,
@@ -17,3 +18,5 @@ export {
 } from './liff/index';
 export type * from './liff/types';
 export type { MessagesValidationResult } from './liff/messages';
+export { mountDevtools } from './devtools/index';
+export type { DevtoolsOptions, DevtoolsHandle } from './devtools/index';

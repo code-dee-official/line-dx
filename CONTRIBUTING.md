@@ -4,6 +4,7 @@ Thanks for helping make LINE development nicer! 💚
 
 ## Ground rules
 
+- **Renderer output must stay safe for untrusted JSON.** Escape all text and only emit validated colors, lengths and `https://` URLs. Add a test for any new property you render.
 - **Zero runtime dependencies.** `line-dx` must stay dependency-free. `@line/liff` is an *optional* peer and is only loaded lazily in real mode.
 - **Strict TypeScript.** `npm run typecheck` must pass with no errors and no `any` leaking into public types.
 - **Every behavior change comes with a test.** Validator rules need a test that asserts the exact JSON path and error code.
@@ -23,16 +24,22 @@ npm test
 | `npm run test:watch` | Vitest in watch mode |
 | `npm run typecheck` | `tsc --noEmit` over `src` and `tests` |
 | `npm run build` | Build ESM + CJS + `.d.ts` into `dist/` with tsup |
+| `npm run playground` | Build and serve the Playground and devtools demo at http://localhost:5173 |
 
 ## Project layout
 
 ```
 src/
-  flex/        Flex Message types, helpers, chainable builder, validator, console preview
-  liff/        createLiffClient(), mock engine, personas, message validation
+  flex/        Flex Message types, helpers, chainable builder, validator, JSON path locator
+  render/      Visual HTML renderer (renderFlexHtml, renderChatHtml) and Playground links
+  liff/        createLiffClient(), mock engine, personas, message validation, events
+  devtools/    In-page devtools panel (Shadow DOM)
+  cli/         `line-dx` CLI logic (runCli) — src/cli.ts is the binary entry
   errors.ts    LineDxError / FlexValidationError
   index.ts     Public entry point
-tests/         Vitest suites
+playground/    Static Playground + LIFF devtools demo (deployed to GitHub Pages)
+examples/      Example Flex payloads used by the Playground, CLI demo and tests
+tests/         Vitest suites (devtools tests run in happy-dom)
 ```
 
 ## Adding a validation rule

@@ -31,6 +31,11 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: CLI smoke test
+        run: |
+          node dist/cli.js validate examples/receipt.json examples/products.json
+          if node dist/cli.js validate examples/broken.json; then echo "broken.json should fail"; exit 1; fi
+      - run: npm run build:playground
       - name: Check package contents
         run: npm pack --dry-run
       - name: Upload dist
@@ -69,6 +74,10 @@ jobs:
             await liff.sendMessages([msg]);
             if (liff.getSentMessages().length !== 1) process.exit(1);
           "
+      - name: CLI
+        run: |
+          node dist/cli.js --version
+          node dist/cli.js validate examples/receipt.json
       - name: CJS require
         run: |
           node -e "
