@@ -1,4 +1,8 @@
-# line-dx
+<p align="center">
+  <img src="https://raw.githubusercontent.com/code-dee-official/line-dx/main/.github/assets/logo.svg" width="128" height="128" alt="line-dx logo">
+</p>
+
+<h1 align="center">line-dx</h1>
 
 [![npm version](https://img.shields.io/npm/v/line-dx.svg?color=06C755)](https://www.npmjs.com/package/line-dx)
 [![CI](https://github.com/code-dee-official/line-dx/actions/workflows/ci.yml/badge.svg)](https://github.com/code-dee-official/line-dx/actions/workflows/ci.yml)

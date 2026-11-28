@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">line-dx</title>
+  <defs><linearGradient id="ga" gradientUnits="userSpaceOnUse" x1="24" y1="30" x2="108" y2="96"><stop offset="0" stop-color="#6EE7B7"/><stop offset="1" stop-color="#10B981"/></linearGradient></defs>
+  <rect x="5" y="5" width="118" height="118" rx="30" fill="#0B1F17" stroke="#1E4D3A" stroke-width="2"/>
+  <g fill="none" stroke="url(#ga)" stroke-width="11" stroke-linecap="round">
+    <circle cx="42" cy="73" r="16"/>
+    <path d="M58 33 V89"/>
+    <path d="M77 57 L102 89 M102 57 L77 89"/>
+  </g>
+</svg>
