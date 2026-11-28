@@ -152,6 +152,29 @@ element.innerHTML = renderChatHtml([textMessage('Hi!'), message]);
 
 ---
 
+## Flex Studio: edit, preview, send to your own LINE
+
+The [Playground](https://code-dee-official.github.io/line-dx/) is a Flex workspace:
+
+- Start from a template, paste JSON or drop a file. Edit texts, button labels and links in a **form**, no JSON paths needed, or switch to the JSON editor. Both sides stay in sync, with undo/redo.
+- Live phone preview (S/M/L), a 50 KB size meter and clickable errors that jump to the exact line.
+- Autosave and named drafts in your browser, JSON download and shareable preview links. Opening a shared link never discards your own work: it is saved as a draft first.
+
+**Send for real (self-hosted).** Run Studio with a small Node server and your users can sign in with LINE and push the Flex Message to **their own** LINE account, or invite a friend by QR/link to receive tests. Users never create a channel or paste a token. The owner sets up one LINE Login channel and one Messaging API channel (same provider, OA linked) once:
+
+```bash
+cp .env.example .env        # fill in 4 LINE values
+npm run playground:live     # http://localhost:5173 · guide at /setup.html
+```
+
+What the server does: LINE Login (authorization code + PKCE + state + nonce, ID token verified with LINE), `HttpOnly` session cookies, CSRF token + `Origin` checks, OA friendship check, server-side validation with line-dx **and** LINE's validate endpoint, `X-Line-Retry-Key` so retries never double-send, 10 sends/hour per user plus a daily site quota, and invitations that expire after 15 minutes, work once and need explicit consent. Recipients can withdraw at any time. "LINE accepted the request" is shown only after HTTP 200, which LINE says does not guarantee delivery.
+
+Limits: sessions live in memory, and the JSON data file is for **one server process** on a persistent volume (no access tokens or Flex content are written to it). The hosted GitHub Pages version is preview-only. Full owner guide: [`playground/setup.html`](./playground/setup.html).
+
+> line-dx is an independent open-source project and is not affiliated with LINE Corporation.
+
+---
+
 ## Building messages
 
 ### Functional helpers
@@ -385,6 +408,8 @@ Accepts a Flex Message, a bare bubble/carousel, an array of messages, or a Messa
 | `line-dx/render` | HTML renderer |
 | `line-dx/liff` | LIFF client and mock engine |
 | `line-dx/devtools` | Devtools panel |
+| `line-dx/studio` | `getStudioFields`, `setStudioField`, `prepareFlexSend` (form editing and send preparation) |
+| `line-dx/live` | Node-only live-send server: `createLiveApp`, `createLiveStore`, `createNodeHandler` (ESM) |
 
 ---
 
@@ -407,7 +432,8 @@ PRs welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md).
 ```bash
 npm install
 npm test            # vitest
-npm run playground  # http://localhost:5173
+npm run playground  # http://localhost:5173 (static, preview only)
+npm run playground:live  # with the live-send server (needs .env)
 ```
 
 ## License

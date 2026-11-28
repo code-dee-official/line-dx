@@ -1,82 +1,60 @@
 <!doctype html>
-<html lang="en">
+<html lang="th">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>line-dx Playground · Flex Message validator & preview</title>
-<meta name="description" content="Paste LINE Flex Message JSON and instantly see a visual preview, exact JSON paths for every error, and the 50 KB size budget. Free, open source, runs in your browser.">
-<meta property="og:title" content="line-dx Playground">
-<meta property="og:description" content="Validate and preview LINE Flex Messages instantly — exact JSON paths for every error.">
-<meta property="og:image" content="https://raw.githubusercontent.com/code-dee-official/line-dx/main/.github/assets/social-preview.png">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer">
+<title>line-dx Studio · สร้าง Flex แล้วส่งเข้า LINE</title>
+<meta name="description" content="แก้ Flex ผ่านฟอร์มหรือ JSON ดูพรีวิวทันที เก็บแบบร่าง และส่งข้อความทดสอบเข้า LINE ของคุณ">
+<meta property="og:title" content="line-dx Studio">
+<meta property="og:description" content="จาก JSON สู่แชตจริง ในพื้นที่ทำงานเดียว">
 <link rel="icon" href="./logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./playground.css">
 </head>
 <body>
+<a class="skip-link" href="#workspace">ข้ามไปพื้นที่ทำงาน</a>
 <header class="top">
-  <a class="brand" href="./"><img src="./logo.svg" alt="" width="30" height="30"><span>line-dx</span><em>playground</em></a>
-  <nav>
-    <a href="./demo.html">LIFF devtools demo</a>
-    <a href="https://www.npmjs.com/package/line-dx" target="_blank" rel="noopener">npm</a>
-    <a href="https://github.com/code-dee-official/line-dx" target="_blank" rel="noopener">GitHub ★</a>
-  </nav>
+  <a class="brand" href="./"><img src="./logo.svg" alt="" width="34" height="34"><span>line-dx <em>STUDIO</em></span></a>
+  <nav aria-label="เมนูหลัก"><a href="./demo.html">LIFF devtools</a><a href="https://github.com/code-dee-official/line-dx" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+  <button id="connect" class="btn connect"><span class="line-mark" aria-hidden="true">L</span><span id="connect-label">เชื่อมต่อ LINE</span></button>
 </header>
-
-<main class="grid">
-  <section class="card editor-card">
-    <div class="toolbar">
-      <label class="select">
-        <span>Example</span>
-        <select id="example">
-          <option value="">Choose…</option>
-          <option value="receipt">Receipt (bubble)</option>
-          <option value="products">Products (carousel)</option>
-          <option value="broken">Common mistakes</option>
-        </select>
-      </label>
-      <div class="spacer"></div>
-      <button id="format" class="btn" title="Format JSON (⌘/Ctrl + S)">Format</button>
-      <button id="copy" class="btn">Copy</button>
-      <button id="share" class="btn primary">Share link</button>
-    </div>
-    <div class="editor">
-      <pre id="gutter" class="gutter" aria-hidden="true"></pre>
-      <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Flex Message JSON"></textarea>
-    </div>
-    <div class="meter">
-      <div class="meter-bar"><span id="meter-fill"></span></div>
-      <span id="meter-label">0 B / 50 KB</span>
-    </div>
-  </section>
-
-  <section class="side">
-    <div class="card preview-card">
-      <div class="card-head">
-        <h2>Preview</h2>
-        <span id="status" class="pill">—</span>
-        <div class="spacer"></div>
-        <label class="toggle"><input id="chatbg" type="checkbox" checked><span>Chat background</span></label>
-      </div>
-      <div id="preview" class="preview"></div>
-      <p class="note">Rendering is an approximation. Click buttons to inspect their actions. Confirm pixel details in the official <a href="https://developers.line.biz/flex-simulator/" target="_blank" rel="noopener">Flex Message Simulator</a>.</p>
-    </div>
-    <div class="card issues-card">
-      <div class="card-head"><h2>Issues</h2><span id="issue-count" class="pill">0</span></div>
-      <ul id="issues" class="issues"></ul>
-    </div>
-  </section>
-</main>
-
-<section class="install">
-  <div>
-    <h3>Catch these errors before LINE does</h3>
-    <p>The same validator runs in your code, your CI and your LIFF app.</p>
-  </div>
-  <code>npm install line-dx</code>
-  <code>npx line-dx validate card.json</code>
+<section class="intro">
+  <div><div class="eyebrow">YOUR FLEX WORKSPACE</div><h1>จากไอเดีย <span>ถึงแชตจริง.</span></h1><p>แก้ข้อความ เห็นผลทันที แล้วส่งเข้า LINE จากที่เดียว</p></div>
+  <div class="intro-actions"><span id="save-state" class="save-state" role="status">บันทึกบนเครื่องอัตโนมัติ</span><button id="open-send" class="btn primary large">ส่งเข้า LINE <kbd>⌘ ↵</kbd></button></div>
 </section>
-
-<div id="toast" class="toast" hidden></div>
+<main id="workspace" class="workspace">
+  <aside class="library" aria-label="ตัวอย่างและแบบร่าง">
+    <div class="library-heading"><h2>เริ่มจากตัวอย่าง</h2><span class="tiny-label">3 แบบ</span></div>
+    <button class="template active" data-example="receipt"><span class="template-icon">▤</span><span><b>ใบเสร็จ</b><small>Bubble · พร้อมปุ่ม</small></span></button>
+    <button class="template" data-example="products"><span class="template-icon purple">▥</span><span><b>แคตตาล็อกสินค้า</b><small>Carousel · เลื่อนดูได้</small></span></button>
+    <button class="template" data-example="broken"><span class="template-icon amber">!</span><span><b>ลองหาข้อผิดพลาด</b><small>ดูว่าแก้ตรงไหน</small></span></button>
+    <div class="library-heading draft-heading"><h2>แบบร่างของฉัน</h2><button id="save-draft" class="icon-btn" aria-label="บันทึกแบบร่างใหม่" title="บันทึกแบบร่างใหม่">＋</button></div>
+    <div id="drafts" class="drafts"></div>
+    <button id="import" class="btn import-btn">นำเข้าไฟล์ JSON</button><input type="file" id="file" accept=".json,application/json" hidden>
+    <div class="library-foot"><b>พื้นที่ส่วนตัวของคุณ</b><p>แบบร่างอยู่บนเบราว์เซอร์นี้ ส่งออกไฟล์เพื่อเก็บหรือย้ายเครื่องได้</p><a href="https://www.npmjs.com/package/line-dx" target="_blank" rel="noopener noreferrer">ใช้กับโปรเจกต์ผ่าน npm</a></div>
+  </aside>
+  <section class="card editor-card" aria-label="แก้ไขข้อความ">
+    <div class="toolbar">
+      <div class="tabs" role="tablist" aria-label="วิธีแก้ไข"><button id="tab-form" role="tab" aria-selected="true" aria-controls="form-panel" class="tab active">แก้ผ่านฟอร์ม</button><button id="tab-json" role="tab" aria-selected="false" aria-controls="json-panel" class="tab">JSON <span class="code-icon">{ }</span></button></div>
+      <div class="spacer"></div><button id="undo" class="icon-btn" title="ย้อนกลับ" aria-label="ย้อนกลับ" disabled>↶</button><button id="redo" class="icon-btn" title="ทำซ้ำ" aria-label="ทำซ้ำ" disabled>↷</button>
+    </div>
+    <div id="form-panel" class="form-panel" role="tabpanel" aria-labelledby="tab-form"><div class="form-intro"><b>แต่งการ์ดได้เลย</b><p>เปลี่ยนข้อความ ลิงก์ และรูป โดย JSON จะอัปเดตให้เอง</p></div><div id="fields"></div></div>
+    <div id="json-panel" class="json-panel" role="tabpanel" aria-labelledby="tab-json" hidden><div class="code-toolbar"><span>flex-message.json</span><div class="spacer"></div><button id="format" class="text-btn">จัดรูปแบบ</button><button id="copy" class="text-btn">คัดลอก</button></div><div class="editor"><pre id="gutter" class="gutter" aria-hidden="true"></pre><textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Flex Message JSON"></textarea></div></div>
+    <div class="meter"><div class="meter-bar"><span id="meter-fill"></span></div><span id="meter-label">0 B / 50 KB</span></div>
+    <div class="editor-footer"><button id="export" class="text-btn">ดาวน์โหลด JSON</button><button id="share" class="text-btn">คัดลอกลิงก์พรีวิว</button></div>
+  </section>
+  <section class="card preview-card" aria-label="พรีวิวข้อความ">
+    <div class="card-head"><h2>พรีวิวสด</h2><span id="status" class="pill">กำลังโหลด</span><div class="spacer"></div><label class="toggle"><input id="chatbg" type="checkbox" checked><span>พื้นหลังแชต</span></label></div>
+    <div class="device-toolbar"><span>ขนาดหน้าจอ</span><div class="segments" role="group" aria-label="ขนาดหน้าจอพรีวิว"><button data-width="320" aria-pressed="false">S</button><button data-width="375" aria-pressed="true" class="active">M</button><button data-width="414" aria-pressed="false">L</button></div><span id="device-label">375 px</span></div>
+    <div class="preview-stage"><div id="device" class="device"><div class="device-status"><span>9:41</span><span class="device-island"></span><span aria-hidden="true">▰</span></div><div class="chat-header"><span aria-hidden="true">‹</span><b>ข้อความทดสอบ</b><span class="chat-badge">LINE</span></div><div id="preview" class="preview"></div><div class="device-home"><span></span></div></div></div>
+    <div id="action-inspector" class="action-inspector" role="status">กดปุ่มบนการ์ดเพื่อดูว่าปุ่มนั้นทำอะไร</div><p class="note">พรีวิวเป็นภาพประมาณ ส่งเข้า LINE เพื่อดูผลบนแอปจริง</p>
+  </section>
+  <section class="card issues-card"><div class="card-head"><h2>ตรวจให้ก่อนส่ง</h2><span id="issue-count" class="pill">0</span><div class="spacer"></div><span class="tiny-label">คลิกปัญหาเพื่อไปยังโค้ด</span></div><ul id="issues" class="issues"></ul></section>
+</main>
+<footer class="page-footer"><span>line-dx · เครื่องมือโอเพนซอร์สสำหรับคนทำ LINE</span><span>ทำงานในเบราว์เซอร์ · ส่งจริงเมื่อคุณกดยืนยัน</span></footer>
+<dialog id="send-dialog" class="sheet" aria-labelledby="send-title"><div class="sheet-head"><div><div class="eyebrow">TEST ON THE REAL APP</div><h2 id="send-title">ส่งเข้า LINE</h2></div><button class="icon-btn" data-close="send-dialog" aria-label="ปิดหน้าส่ง">×</button></div><div id="live-content" class="sheet-body"></div></dialog>
+<dialog id="draft-dialog" class="small-dialog" aria-labelledby="draft-title"><form id="draft-form"><div class="sheet-head"><h2 id="draft-title">เก็บไว้ทำต่อ</h2><button type="button" class="icon-btn" data-close="draft-dialog" aria-label="ปิด">×</button></div><div class="sheet-body"><label class="field-label" for="draft-name">ชื่อแบบร่าง</label><input id="draft-name" class="field-input" maxlength="80" required placeholder="เช่น เมนูประจำเดือน"><button class="btn primary full" type="submit">บันทึกแบบร่าง</button></div></form></dialog>
+<div id="toast" class="toast" role="status" hidden></div><div id="drop-overlay" class="drop-overlay" hidden><div>วางไฟล์ JSON ที่นี่<small>เพื่อเปิดใน Studio</small></div></div>
 <script type="module" src="./playground.js"></script>
 </body>
 </html>

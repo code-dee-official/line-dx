@@ -89,7 +89,21 @@
         "default": "./dist/devtools/index.cjs"
       }
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./studio": {
+      "import": {
+        "types": "./dist/studio/index.d.ts",
+        "default": "./dist/studio/index.js"
+      },
+      "require": {
+        "types": "./dist/studio/index.d.cts",
+        "default": "./dist/studio/index.cjs"
+      }
+    },
+    "./live": {
+      "types": "./dist/live/server.d.ts",
+      "import": "./dist/live/server.js"
+    }
   },
   "files": [
     "dist",
@@ -110,7 +124,8 @@
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run typecheck && npm test && npm run build",
     "playground": "npm run build && node scripts/build-playground.mjs && node scripts/serve.mjs site 5173",
-    "build:playground": "node scripts/build-playground.mjs"
+    "build:playground": "node scripts/build-playground.mjs",
+    "playground:live": "npm run build && npm run build:playground && node scripts/serve-live.mjs"
   },
   "peerDependencies": {
     "@line/liff": ">=2.20.0"
@@ -124,6 +139,7 @@
     "@line/liff": "^2.32.0",
     "@types/node": "^26.6.11",
     "happy-dom": "^21.0.4",
+    "qrcode": "^1.5.4",
     "tsup": "^9.0.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"

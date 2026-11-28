@@ -11,6 +11,7 @@ export default defineConfig([
       'liff/index': 'src/liff/index.ts',
       'render/index': 'src/render/index.ts',
       'devtools/index': 'src/devtools/index.ts',
+      'studio/index': 'src/studio/index.ts',
     },
     format: ['esm', 'cjs'],
     dts: true,
@@ -31,5 +32,14 @@ export default defineConfig([
     sourcemap: false,
     clean: false,
     dts: false,
+  },
+  {
+    entry: { 'live/server': 'src/live/server.ts' },
+    format: ['esm'],
+    platform: 'node',
+    target: 'node18',
+    clean: false,
+    splitting: false,
+    dts: true,
   },
 ]);

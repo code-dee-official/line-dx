@@ -152,6 +152,42 @@ element.innerHTML = renderChatHtml([textMessage('สวัสดี!'), message]
 
 ---
 
+## Flex Studio: แก้ ดูพรีวิว แล้วส่งเข้า LINE ตัวเอง
+
+[Playground](https://code-dee-official.github.io/line-dx/) เป็นพื้นที่ทำงาน Flex ครบในหน้าเดียว
+
+- เริ่มจากตัวอย่าง วาง JSON หรือลากไฟล์มาวาง แก้ข้อความ ชื่อปุ่ม และลิงก์ผ่าน**ฟอร์ม**ได้โดยไม่ต้องรู้ JSON path หรือสลับไปแก้ JSON ก็ได้ ทั้งสองฝั่งอัปเดตตามกัน และมี undo/redo
+- พรีวิวบนกรอบมือถือ (S/M/L) แถบวัดขนาด 50 KB และรายการปัญหาที่คลิกแล้วกระโดดไปบรรทัดที่ผิดทันที
+- บันทึกอัตโนมัติและเก็บแบบร่างบนเบราว์เซอร์ ดาวน์โหลด JSON และแชร์ลิงก์พรีวิว เปิดลิงก์ที่คนอื่นแชร์มาแล้วงานเดิมไม่หาย เพราะระบบเก็บเป็นแบบร่างให้ก่อน
+
+**ส่งจริง (โฮสต์เอง)** รัน Studio คู่กับ Node server ตัวเล็ก ผู้ใช้จะล็อกอินด้วย LINE แล้ว push Flex เข้า **LINE ของตัวเอง** หรือเชิญเพื่อนผ่าน QR/ลิงก์มาเป็นผู้รับทดสอบได้ ผู้ใช้ไม่ต้องสร้าง channel หรือกรอก token เจ้าของเว็บตั้งค่าครั้งเดียว: LINE Login channel + Messaging API channel ใน provider เดียวกัน และเชื่อม OA กับ Login channel
+
+```bash
+cp .env.example .env        # ใส่ค่า LINE 4 ค่า
+npm run playground:live     # http://localhost:5173 · คู่มืออยู่ที่ /setup.html
+```
+
+สิ่งที่เซิร์ฟเวอร์ทำให้:
+- ล็อกอินด้วย LINE Login (authorization code + PKCE + state + nonce) และตรวจ ID token กับ LINE
+- ใช้ session cookie แบบ `HttpOnly` พร้อม CSRF token และตรวจ `Origin`
+- ตรวจว่าผู้ใช้เป็นเพื่อนกับ OA แล้ว
+- ตรวจข้อความทั้งด้วย line-dx **และ** validate endpoint ของ LINE ก่อนส่ง
+- ใช้ `X-Line-Retry-Key` ลองซ้ำกี่ครั้งก็ไม่ส่งซ้ำ
+- จำกัด 10 ครั้งต่อชั่วโมงต่อคน และมีโควตารวมรายวันของทั้งเว็บ
+- ลิงก์เชิญหมดอายุใน 15 นาที ใช้ได้ครั้งเดียว และผู้รับต้องกดยินยอมเอง ผู้รับถอนสิทธิ์ได้ทุกเมื่อ
+- ข้อความ "LINE รับคำขอแล้ว" ขึ้นหลังได้ HTTP 200 เท่านั้น ซึ่ง LINE ระบุว่ายังไม่รับประกันว่าข้อความถึงผู้รับ
+
+ข้อจำกัด:
+- Session เก็บในหน่วยความจำ
+- ไฟล์ข้อมูล JSON ออกแบบสำหรับ**เซิร์ฟเวอร์ process เดียว** และควรเก็บบน persistent volume ในไฟล์นี้ไม่มี access token และไม่มีเนื้อหา Flex
+- เวอร์ชันบน GitHub Pages พรีวิวได้อย่างเดียว ส่งจริงไม่ได้
+
+คู่มือฉบับเต็มสำหรับเจ้าของเว็บ: [`playground/setup.html`](./playground/setup.html)
+
+> line-dx เป็นโปรเจกต์โอเพนซอร์สอิสระ ไม่ได้เป็นส่วนหนึ่งของ LINE Corporation
+
+---
+
 ## การสร้างข้อความ
 
 ### ฟังก์ชันช่วยสร้าง
@@ -385,6 +421,8 @@ it('ขอให้ guest ล็อกอินก่อน', async () => {
 | `line-dx/render` | ตัว render HTML |
 | `line-dx/liff` | LIFF client และ mock engine |
 | `line-dx/devtools` | แผง devtools |
+| `line-dx/studio` | `getStudioFields`, `setStudioField`, `prepareFlexSend` (แก้ผ่านฟอร์มและเตรียมข้อความก่อนส่ง) |
+| `line-dx/live` | เซิร์ฟเวอร์ส่งจริงสำหรับ Node เท่านั้น: `createLiveApp`, `createLiveStore`, `createNodeHandler` (ESM) |
 
 ---
 
@@ -407,7 +445,8 @@ it('ขอให้ guest ล็อกอินก่อน', async () => {
 ```bash
 npm install
 npm test            # vitest
-npm run playground  # http://localhost:5173
+npm run playground  # http://localhost:5173 (static พรีวิวอย่างเดียว)
+npm run playground:live  # พร้อมเซิร์ฟเวอร์ส่งจริง (ต้องมี .env)
 ```
 
 ## License

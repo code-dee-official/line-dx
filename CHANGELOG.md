@@ -2,6 +2,24 @@
 
 All notable changes to this project are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+- **Flex Studio**: the Playground is redesigned as a Thai-first workspace. It has form editing, synced JSON editing with undo/redo, an S/M/L phone preview, drafts and autosave, file import with drag-and-drop, JSON download and share links. Opening a shared link first saves your current work as a draft.
+- **Live send (self-hosted)** with `line-dx/live`. `createLiveApp()` is a Fetch-style server for LINE Login and Messaging API test sends. It covers:
+  - PKCE, state, nonce and ID-token verification
+  - CSRF and Origin checks
+  - an OA friendship check
+  - validation by both line-dx and LINE before push
+  - `X-Line-Retry-Key` idempotency
+  - per-user and daily quotas
+  - single-use 15-minute invitations with explicit consent and revocation
+- `createLiveStore()` provides atomic JSON storage for a single process.
+- `createNodeHandler()` is a `node:http` adapter.
+- Run it with `npm run playground:live`. The owner guide is `setup.html`.
+- `line-dx/studio`: `getStudioFields()`, `setStudioField()` and `prepareFlexSend()`.
+- The invitation QR codes are generated in the browser. The `qrcode` package is bundled at build time only, so there are still no runtime dependencies.
+
 ## 0.2.0 — 2026-11-28
 
 ### Added

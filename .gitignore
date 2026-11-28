@@ -6,3 +6,7 @@ coverage
 site
 line-dx-preview.html
 .claude/
+.env
+.env.*
+!.env.example
+.line-dx/

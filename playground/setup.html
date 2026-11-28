@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ตั้งค่าระบบส่งจริง · line-dx Studio</title>
+<meta name="description" content="คู่มือสำหรับเจ้าของเว็บ เปิดให้ผู้ใช้ line-dx Studio ส่ง Flex ทดสอบเข้า LINE ของตัวเอง ด้วย LINE Login และ Messaging API">
+<link rel="icon" href="./logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./playground.css">
+</head>
+<body class="setup-page">
+<a class="skip-link" href="#guide">ข้ามไปเนื้อหา</a>
+<header class="top">
+  <a class="brand" href="./"><img src="./logo.svg" alt="" width="34" height="34"><span>line-dx <em>STUDIO</em></span></a>
+  <nav aria-label="เมนูหลัก"><a href="./">กลับไป Studio</a><a href="https://github.com/code-dee-official/line-dx" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+</header>
+<main id="guide" class="guide">
+  <section class="guide-hero">
+    <div class="eyebrow">OWNER SETUP · ประมาณ 20 นาที</div>
+    <h1>เปิดระบบ <span>ส่งเข้า LINE จริง</span></h1>
+    <p>ตั้งค่าครั้งเดียวโดยเจ้าของเว็บ ผู้ใช้ทุกคนจะล็อกอินด้วย LINE แล้วส่ง Flex ทดสอบเข้าบัญชีตัวเอง หรือเชิญเพื่อนมารับได้ โดยไม่ต้องสร้าง Channel หรือกรอก token เอง</p>
+    <div id="live-check" class="live-check" role="status">กำลังตรวจสถานะเซิร์ฟเวอร์…</div>
+    <p class="guide-disclaimer">line-dx เป็นโปรเจกต์โอเพนซอร์ส ไม่ใช่บริการของ LINE Corporation · ข้อความทั้งหมดส่งจาก LINE Official Account ของเจ้าของเว็บเอง</p>
+  </section>
+
+  <section class="guide-card">
+    <h2>สิ่งที่ต้องมี</h2>
+    <ul class="checklist">
+      <li>บัญชี LINE Business ID และสิทธิ์ Admin ของ LINE Official Account (OA) ที่จะใช้ส่ง</li>
+      <li>Node.js 20 ขึ้นไป</li>
+      <li>โดเมนที่เป็น <b>HTTPS</b> สำหรับเปิดให้คนอื่นใช้ ถ้าทดสอบคนเดียวใช้ <code>http://localhost</code> ได้</li>
+      <li>เซิร์ฟเวอร์ที่รัน <b>process เดียว</b> และมี <b>persistent volume</b> สำหรับไฟล์ข้อมูล (อ่านหัวข้อข้อจำกัด)</li>
+    </ul>
+    <p class="note">GitHub Pages หรือ static hosting ใช้พรีวิวได้อย่างเดียว ส่งจริงไม่ได้ เพราะต้องมีเซิร์ฟเวอร์เก็บ channel secret และ access token</p>
+  </section>
+
+  <ol class="guide-steps">
+    <li class="guide-card">
+      <h2>สร้าง OA และเปิด Messaging API</h2>
+      <p>สร้าง LINE Official Account แล้วเข้า <a href="https://manager.line.biz" target="_blank" rel="noopener noreferrer">LINE Official Account Manager</a> → Settings → <b>Messaging API</b> → Enable Messaging API แล้วเลือก Provider</p>
+      <p>ตั้งแต่ปี 2024 ไม่สามารถสร้าง Messaging API channel จาก Console โดยตรงได้แล้ว ต้องเปิดผ่าน OA Manager ตามขั้นนี้</p>
+      <p>จด <b>Basic ID</b> ของ OA ไว้ (ขึ้นต้นด้วย <code>@</code>) → ใช้เป็น <code>LINE_OA_BASIC_ID</code></p>
+    </li>
+    <li class="guide-card">
+      <h2>ออก Channel access token</h2>
+      <p>ใน <a href="https://developers.line.biz/console/" target="_blank" rel="noopener noreferrer">LINE Developers Console</a> เปิด Messaging API channel ที่เพิ่งสร้าง → แท็บ <b>Messaging API</b> → Channel access token (long-lived) → <b>Issue</b></p>
+      <p>ค่านี้คือ <code>LINE_CHANNEL_ACCESS_TOKEN</code> ห้ามใส่ใน frontend, Git หรือแชต</p>
+    </li>
+    <li class="guide-card">
+      <h2>สร้าง LINE Login channel ใน Provider เดียวกัน</h2>
+      <p>ใน Provider <b>เดียวกับ</b> OA ให้กด Create a new channel → <b>LINE Login</b> → App types เลือก <b>Web app</b></p>
+      <p>แท็บ LINE Login → Callback URL ใส่ค่านี้ (เพิ่มได้หลายบรรทัด เช่นทั้ง localhost และโดเมนจริง)</p>
+      <pre class="guide-code"><code data-origin-template="{origin}/auth/line/callback">https://your-domain.example/auth/line/callback</code></pre>
+      <p>แท็บ Basic settings → จด <b>Channel ID</b> และ <b>Channel secret</b> → <code>LINE_LOGIN_CHANNEL_ID</code>, <code>LINE_LOGIN_CHANNEL_SECRET</code></p>
+      <p>ระหว่างทดสอบ channel อยู่ในสถานะ <b>Developing</b> คนที่ล็อกอินได้มีแค่ Admin/Tester ของ channel ถ้าจะให้คนทั่วไปใช้ ต้องกด <b>Publish</b></p>
+    </li>
+    <li class="guide-card">
+      <h2>เชื่อม OA เข้ากับ LINE Login channel</h2>
+      <p>LINE Login channel → Basic settings → <b>Linked LINE Official Account</b> → Edit → เลือก OA จากขั้นที่ 1</p>
+      <p>ขั้นนี้ทำให้หน้าล็อกอินชวนผู้ใช้เพิ่มเพื่อน OA (<code>bot_prompt</code>) และทำให้ Studio ตรวจสถานะเพื่อนได้ ถ้าไม่เชื่อม ผู้ใช้จะเจอข้อความ “ตรวจการเพิ่มเพื่อนไม่สำเร็จ”</p>
+    </li>
+    <li class="guide-card">
+      <h2>ใส่ค่าใน <code>.env</code> แล้วรัน</h2>
+      <pre class="guide-code"><code>git clone https://github.com/code-dee-official/line-dx.git
+cd line-dx
+npm ci
+cp .env.example .env   # แล้วแก้ค่าในไฟล์
+npm run playground:live</code></pre>
+      <pre class="guide-code"><code><span data-origin-template="LINE_DX_ORIGIN={origin}">LINE_DX_ORIGIN=https://your-domain.example</span>
+LINE_LOGIN_CHANNEL_ID=1234567890
+LINE_LOGIN_CHANNEL_SECRET=••••••••
+LINE_CHANNEL_ACCESS_TOKEN=••••••••
+LINE_OA_BASIC_ID=@yourbot
+LINE_DX_DAILY_LIMIT=100
+LINE_DX_DATA_FILE=/data/line-dx/live.json</code></pre>
+      <p><code>LINE_DX_ORIGIN</code> ต้องตรงกับที่อยู่ที่ผู้ใช้เปิดเว็บทุกตัวอักษร ไม่มี path และไม่มี <code>/</code> ท้าย และต้องเปิดเว็บที่ root ของโดเมน (เช่น <code>https://studio.example.com/</code>) ไม่ใช่ใต้ path ย่อย</p>
+      <p>ถ้าตั้งค่าครบ หน้านี้จะขึ้น <b>“ระบบส่งจริงพร้อมใช้งาน”</b> ด้านบน</p>
+    </li>
+    <li class="guide-card">
+      <h2>ทดสอบให้ครบวงจร</h2>
+      <ol class="mini-steps">
+        <li>เปิด Studio → <b>ส่งเข้า LINE</b> → <b>เชื่อมต่อด้วย LINE</b> → ล็อกอินและเพิ่มเพื่อน OA</li>
+        <li>เลือก “ฉันเอง” → <b>ส่ง Flex จริง</b> → ระบบขึ้น “LINE รับคำขอแล้ว” แล้วตรวจข้อความในแอป LINE</li>
+        <li>กด <b>สร้างลิงก์เชิญผู้รับ</b> → ให้เพื่อนสแกน QR ล็อกอิน เพิ่มเพื่อน และติ๊กยินยอม → ชื่อเพื่อนจะขึ้นในรายชื่อผู้รับเองภายในไม่กี่วินาที</li>
+        <li>ลองให้เพื่อนกด <b>ถอนสิทธิ์</b> แล้วยืนยันว่าส่งหาเพื่อนไม่ได้อีก</li>
+      </ol>
+    </li>
+  </ol>
+
+  <section class="guide-card">
+    <h2>ขึ้นระบบจริง (production)</h2>
+    <ul class="checklist">
+      <li><b>HTTPS เท่านั้น</b> เซิร์ฟเวอร์จะไม่ยอมเริ่มถ้า origin เป็น http ที่ไม่ใช่ localhost และ cookie จะเป็น <code>__Host-</code>, <code>Secure</code>, <code>HttpOnly</code></li>
+      <li>ถ้ามี reverse proxy (Nginx, Caddy, Cloudflare) ให้ส่ง header <code>Origin</code> และ <code>Cookie</code> ผ่านไปตามเดิม และให้ <code>HOST</code>/<code>PORT</code> ฟังเฉพาะภายใน</li>
+      <li>รัน <b>instance เดียว</b> ห้าม scale เป็นหลายเครื่อง และเมานต์ <code>LINE_DX_DATA_FILE</code> บน persistent volume ที่มีแค่ process นี้เขียน</li>
+      <li>ตั้ง <code>LINE_DX_DAILY_LIMIT</code> ให้ไม่เกินโควตาข้อความรายเดือนของแพ็กเกจ OA (push message นับโควตา)</li>
+      <li>เก็บ secret ใน secret manager ของโฮสต์ ไม่ commit <code>.env</code> (ไฟล์นี้อยู่ใน <code>.gitignore</code> แล้ว)</li>
+    </ul>
+  </section>
+
+  <section class="guide-card">
+    <h2>ข้อจำกัดที่ควรรู้</h2>
+    <ul class="checklist">
+      <li><b>Session อยู่ในหน่วยความจำ</b> รีสตาร์ตเซิร์ฟเวอร์แล้วผู้ใช้ต้องกดเชื่อมต่อ LINE ใหม่ (รายชื่อผู้รับยังอยู่)</li>
+      <li><b>ไฟล์ JSON ออกแบบสำหรับ process เดียว</b> เขียนแบบ atomic (เขียนไฟล์ชั่วคราวแล้ว rename) แต่ไม่มี lock ข้ามเครื่อง ถ้าต้องการหลาย instance ให้เขียน <code>LiveStore</code> ที่ใช้ฐานข้อมูลแทน</li>
+      <li>ลิงก์เชิญอายุ 15 นาที ใช้ได้ครั้งเดียว ผู้ส่งแต่ละคนมีผู้รับเพิ่มได้ 10 คน และสร้างลิงก์ค้างได้ 5 ลิงก์</li>
+      <li>ผู้ส่งแต่ละคนส่งได้ 10 ครั้งต่อชั่วโมง และทั้งเว็บส่งได้ตาม <code>LINE_DX_DAILY_LIMIT</code> ต่อวัน (UTC)</li>
+      <li>“LINE รับคำขอแล้ว” หมายถึง LINE ตอบ 200 ไม่ได้รับประกันว่าข้อความถึงผู้รับ เช่น ถ้าผู้รับบล็อก OA อยู่</li>
+    </ul>
+  </section>
+
+  <section class="guide-card">
+    <h2>ข้อมูลที่เก็บและไม่เก็บ</h2>
+    <div class="data-grid">
+      <div><b>เก็บในไฟล์ข้อมูล</b><ul><li>LINE user ID และชื่อที่แสดงของผู้ส่งและผู้รับที่ยินยอม</li><li>ค่า hash ของลิงก์เชิญ (ไม่ใช่ตัวลิงก์)</li><li>บันทึกคำขอส่ง: เวลา, hash ของข้อความ, retry key, สถานะ (เก็บ 7 วัน)</li></ul></div>
+      <div><b>ไม่เก็บลงไฟล์</b><ul><li>Access token ของผู้ใช้ (อยู่ในหน่วยความจำ ≤ 8 ชั่วโมง)</li><li>เนื้อหา Flex Message</li><li>Channel secret / access token (อ่านจาก environment)</li></ul></div>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>แก้ปัญหาที่พบบ่อย</h2>
+    <dl class="faq">
+      <dt>ล็อกอินแล้วขึ้น “เชื่อมต่อ LINE ไม่สำเร็จ”</dt><dd>ตรวจว่า Callback URL ใน LINE Login channel ตรงกับ <code>LINE_DX_ORIGIN</code> + <code>/auth/line/callback</code> และ Channel ID/secret ถูก channel</dd>
+      <dt>“หน้าเชื่อมต่อหมดเวลาหรือเปิดจากแท็บอื่น”</dt><dd>ต้องกดเชื่อมต่อและกลับมาที่เบราว์เซอร์เดียวกันภายใน 10 นาที ถ้าเปิดลิงก์ในแอป LINE ให้ทำทั้งหมดในแอป LINE</dd>
+      <dt>“ตรวจการเพิ่มเพื่อนไม่สำเร็จ”</dt><dd>ยังไม่ได้เชื่อม OA กับ LINE Login channel (ขั้นที่ 4) หรือทั้งสอง channel อยู่คนละ Provider</dd>
+      <dt>เพื่อนล็อกอินไม่ได้</dt><dd>LINE Login channel ยังเป็น Developing ให้เพิ่มเพื่อนเป็น Tester หรือ Publish channel</dd>
+      <dt>“LINE ปฏิเสธการส่ง”</dt><dd>ตรวจว่า access token เป็นของ Messaging API channel ที่ผูกกับ OA เดียวกัน และโควตาข้อความเดือนนี้ยังไม่หมด</dd>
+    </dl>
+  </section>
+</main>
+<footer class="page-footer"><span>line-dx · MIT License</span><a href="./">กลับไป Studio</a></footer>
+<script type="module" src="./setup.js"></script>
+</body>
+</html>
