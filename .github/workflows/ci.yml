@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test & build (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Dev tooling (Vitest, tsup) requires Node >= 22.18
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Check package contents
+        run: npm pack --dry-run
+      - name: Upload dist
+        if: matrix.node == 22
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+  runtime-compat:
+    name: Runtime smoke test (Node ${{ matrix.node }})
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The published package supports Node >= 18
+        node: [18, 20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: ESM import
+        run: |
+          node --input-type=module -e "
+            import { FlexBuilder, text, validateFlexPayload, createLiffClient } from 'line-dx';
+            const msg = FlexBuilder.bubble().body([text('hi')]).toMessage('hi');
+            if (!validateFlexPayload(msg).valid) process.exit(1);
+            const liff = createLiffClient({ liffId: '1-a', mock: true, logger: false });
+            await liff.init();
+            await liff.sendMessages([msg]);
+            if (liff.getSentMessages().length !== 1) process.exit(1);
+          "
+      - name: CJS require
+        run: |
+          node -e "
+            const { createLiffClient, validateFlexPayload } = require('line-dx');
+            const flex = require('line-dx/flex');
+            if (typeof createLiffClient !== 'function' || flex.validateFlexPayload !== validateFlexPayload) process.exit(1);
+          "

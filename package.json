@@ -1,0 +1,97 @@
+{
+  "name": "line-dx",
+  "version": "0.1.0",
+  "description": "Zero-dependency developer experience toolkit for LINE Flex Messages and LIFF: strict types, chainable builders, runtime validation, and a localhost LIFF mock engine.",
+  "keywords": [
+    "line",
+    "liff",
+    "line-messaging-api",
+    "flex-message",
+    "flex",
+    "chatbot",
+    "mock",
+    "typescript",
+    "validator"
+  ],
+  "license": "MIT",
+  "author": "line-dx contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/code-dee-official/line-dx.git"
+  },
+  "bugs": {
+    "url": "https://github.com/code-dee-official/line-dx/issues"
+  },
+  "homepage": "https://github.com/code-dee-official/line-dx#readme",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./flex": {
+      "import": {
+        "types": "./dist/flex/index.d.ts",
+        "default": "./dist/flex/index.js"
+      },
+      "require": {
+        "types": "./dist/flex/index.d.cts",
+        "default": "./dist/flex/index.cjs"
+      }
+    },
+    "./liff": {
+      "import": {
+        "types": "./dist/liff/index.d.ts",
+        "default": "./dist/liff/index.js"
+      },
+      "require": {
+        "types": "./dist/liff/index.d.cts",
+        "default": "./dist/liff/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.th.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "peerDependencies": {
+    "@line/liff": ">=2.20.0"
+  },
+  "peerDependenciesMeta": {
+    "@line/liff": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@line/liff": "^2.32.0",
+    "@types/node": "^26.6.11",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
